@@ -27,7 +27,7 @@ export class UI{
   get paused(){return $<HTMLDialogElement>('#toc').open}
   size(W:number,H:number){this.W=W;this.H=H;this.por=H>W;this.short=H<=480&&W>H;document.documentElement.style.setProperty('--vh',H+'px');const s=getComputedStyle(document.documentElement);void s;const cs=getComputedStyle($('#top'));const top=parseFloat(cs.top)||20,phone=W<=620;const inB=parseFloat(getComputedStyle($('#act')).bottom)||20,z=W>=1700&&H>=900?1.35:1;document.documentElement.style.setProperty('--z',String(z))
     const chips=!this.chips.hidden,go=!this.go.hidden,ah=((go?(phone?68:72)+18:0)+(chips?(phone?82*2+8:98)+12:0))*z
-    this.safe=this.short?{t:top+50,b:12,l:14,r:chips?256:154}:{t:(top+(phone?60:54))*z,b:inB*z+Math.max(ah,((phone?68:72)+18)*z)-6,l:12,r:12};return this.safe}
+    this.safe=this.short?{t:top+50,b:12,l:14,r:chips?Math.min(304,W*.46)+22:154}:{t:(top+(phone?60:54))*z,b:inB*z+Math.max(ah,((phone?68:72)+18)*z)-6,l:12,r:12};return this.safe}
   top(on:boolean){$('#top').hidden=!on}
   cap(a='',b=''){const c=$('#cap');c.classList.toggle('no',!a);c.children[0].textContent=a;c.children[1].textContent=b}
   num(v?:string,unit='',hit=true){const n=$('#num');n.hidden=v===undefined;if(v===undefined)return;const b=n.children[0];if(b.textContent!==v){b.textContent=v;if(hit){n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit')}}n.children[1].textContent=unit}
@@ -62,6 +62,8 @@ export class UI{
   // the current picture lifts off and turns like a page bound on the right
   turn(src:HTMLCanvasElement|null,card=false){const p=$<HTMLCanvasElement>('#page');if(src){p.width=src.width;p.height=src.height;p.getContext('2d')!.drawImage(src,0,0)}else if(card){const c=$('#card');c.getAnimations({subtree:true});}
     const el:HTMLElement=src?p:$('#card');if(src){p.style.width=src.style.width||'100vw';p.style.height=src.clientHeight+'px';p.style.width=src.clientWidth+'px';p.style.display='block'}el.style.transformOrigin='100% 50%';el.style.willChange='transform'
-    const a=el.animate([{transform:'perspective(2400px) rotateY(0deg)',filter:'brightness(1)'},{transform:'perspective(2400px) rotateY(38deg)',filter:'brightness(.93)',offset:.4},{transform:'perspective(2400px) rotateY(96deg)',filter:'brightness(.7)'}],{duration:520,easing:'cubic-bezier(.5,0,.75,.6)',fill:'forwards'});a.onfinish=()=>{a.cancel();if(src){p.style.display='none';p.width=p.height=1}else el.hidden=true};return a}
+    const a=el.animate([{transform:'perspective(2400px) rotateY(0deg)',filter:'brightness(1)'},{transform:'perspective(2400px) rotateY(38deg)',filter:'brightness(.93)',offset:.4},{transform:'perspective(2400px) rotateY(96deg)',filter:'brightness(.7)'}],{duration:520,easing:'cubic-bezier(.5,0,.75,.6)',fill:'forwards'});a.onfinish=()=>{a.cancel();if(src){p.style.display='none';p.width=p.height=1}else{el.hidden=true;this.bars()}};return a}
+  // Safari colours its bars from what touches the edges, and keeps a mix of the red card when it goes: a changed page colour makes it look again
+  private bars(){let i=0;const b=document.body.style;const f=()=>{b.backgroundColor=++i%2?'#F8EED7':'';if(i<6)setTimeout(f,260)};f()}
   flour(k:number){$('#flour').style.opacity=String(k);$('#flour').style.transform=`scale(${1+.25*(1-k)}) translateY(${(1-k)*9}%)`}
 }

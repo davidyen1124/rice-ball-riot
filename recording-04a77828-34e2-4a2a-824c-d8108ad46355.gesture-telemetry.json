@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-22T07:28:31.242Z",
+  "events": [
+    {
+      "kind": "longpress",
+      "tMs": 564.31396484375,
+      "x": 201,
+      "y": 718,
+      "referenceWidth": 402,
+      "referenceHeight": 874,
+      "durationMs": 90
+    },
+    {
+      "kind": "longpress",
+      "tMs": 13164.558837890625,
+      "x": 201,
+      "y": 718,
+      "referenceWidth": 402,
+      "referenceHeight": 874,
+      "durationMs": 2600
+    },
+    {
+      "kind": "longpress",
+      "tMs": 17416.624755859375,
+      "x": 201,
+      "y": 718,
+      "referenceWidth": 402,
+      "referenceHeight": 874,
+      "durationMs": 2600
+    },
+    {
+      "kind": "longpress",
+      "tMs": 21620.590087890625,
+      "x": 201,
+      "y": 718,
+      "referenceWidth": 402,
+      "referenceHeight": 874,
+      "durationMs": 2600
+    },
+    {
+      "kind": "longpress",
+      "tMs": 25955.682373046875,
+      "x": 201,
+      "y": 718,
+      "referenceWidth": 402,
+      "referenceHeight": 874,
+      "durationMs": 90
+    }
+  ]
+}

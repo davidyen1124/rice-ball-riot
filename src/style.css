@@ -80,8 +80,9 @@ dialog li [aria-current]{background:var(--must)}@media(hover:hover){dialog li bu
 }
 @media(orientation:portrait){#fin{flex-direction:column}#fin p{flex-direction:row;gap:12px}#fin button{min-width:0;padding:0 20px;font-size:20px;height:60px}}
 @media(max-height:480px) and (orientation:landscape){
+  #num{position:static}
   #act{left:auto;right:calc(var(--r) + 16px);bottom:calc(var(--b) + 18px);align-items:flex-end}#go{min-width:128px;height:62px;font-size:23px;padding:0 20px}
-  #top{top:calc(var(--t) + 14px);left:calc(var(--l) + 16px);right:calc(var(--r) + 16px)}#chips{width:236px;padding:0;grid-template-columns:repeat(4,1fr);gap:6px}#chips button{height:52px;font-size:13px;padding:0;justify-content:center;white-space:nowrap}#chips canvas{display:none}
-  dialog li button{height:112px;padding:8px 4px}dialog li span{font-size:16px}dialog li b{font-size:13px}dialog h2{font-size:24px;line-height:30px}dialog .x{top:8px}dialog ol{grid-template-columns:repeat(8,1fr);gap:6px}
+  #top{top:calc(var(--t) + 14px);left:calc(var(--l) + 16px);right:calc(var(--r) + 16px)}#chips{width:min(304px,46vw);padding:0;grid-template-columns:repeat(4,1fr);gap:7px}#chips button{height:64px;font-size:14px;line-height:19px;padding:0 0 2px}#chips canvas{height:calc(100% - 23px)}
+  dialog li button{height:130px;padding:8px 4px}dialog li span{font-size:16px}dialog li b{font-size:13px}dialog h2{font-size:24px;line-height:30px}dialog .x{top:8px}dialog ol{grid-template-columns:repeat(8,1fr);gap:6px}
 }
 @media(prefers-reduced-motion:reduce){#card i{animation:none}#card b,#card span{animation-duration:.01s}}

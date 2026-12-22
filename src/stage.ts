@@ -43,7 +43,9 @@ const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,f
   look(s:Shot,cut=false){this.shot={x:0,y:1.1,z:.2,w:1.4,h:1.4,yaw:0,pitch:.1,roll:0,fov:32,...s};this.aim();if(cut){const c=this.c;c.p.x.copy(c.p.to);c.p.v.set(0,0,0);for(const k of ['d','yaw','pit','roll'] as const){(c[k] as Spr).x=(c[k] as Spr).to;(c[k] as Spr).v=0}}}
   private aim(){const s=this.shot,c=this.c;const vw=Math.max(80,this.W-this.safe.l-this.safe.r),vh=Math.max(80,this.H-this.safe.t-this.safe.b);const th=Math.tan(s.fov!*Math.PI/360);const px=Math.max(s.h!/vh,s.w!/vw);c.d.to=px*this.H/2/th;
     // a tall window has room to spare: keep it above the cook, where the balloons and inset panels go
-    const spare=Math.max(0,vh*px-s.h!);c.p.to.set(s.x!,s.y!+spare*.30,s.z!);c.yaw.to=s.yaw!;c.pit.to=s.pitch!;c.roll.to=s.roll!;this.fov=s.fov!}
+    const spare=Math.max(0,vh*px-s.h!);c.p.to.set(s.x!,s.y!+spare*.30,s.z!);c.yaw.to=s.yaw!;c.roll.to=s.roll!;this.fov=s.fov!
+    // the camera stays under the ceiling: from far back it looks along the room instead of down into it
+    c.pit.to=c.p.to.y<3?Math.min(s.pitch!,Math.asin(clamp((3.05-c.p.to.y)/c.d.to,-1,1))):s.pitch!}
   resize(W:number,H:number,dpr:number,safe:any){this.safe=safe;const ch=this.press.size(W,H,dpr);this.W=W;this.H=H;this.aim();if(ch){this.c.d.x=this.c.d.to}}
   project(p:T.Vector3){const q=p.clone().project(this.cam);return{x:(q.x*.5+.5)*this.W,y:(-.5*q.y+.5)*this.H,z:q.z}}
   ray(x:number,y:number){const r=new T.Raycaster();r.layers.mask=0b1111111;r.setFromCamera(new T.Vector2(x/this.W*2-1,1-y/this.H*2),this.cam);return r}
@@ -60,7 +62,7 @@ const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,f
         // the panel ends above the cook's eyebrows when there is room for it
         if(!c.slot&&!c.out){const q=this.project(this.chef.bonePos('head',V(0,.47,.2))),v=q.y-y0>96?Math.min(h,q.y-y0):h;c.lim=c.lim===undefined?v:mix(c.lim,v,.12)}if(c.lim<h){w=Math.min(w,c.lim*1.34);h=c.lim}
         x=R?W-m-w:m;y=H-h-y0}
-      else{h=Math.min((H-this.safe.t-m)*.62,W*.34);w=h*.92;x=R?W-m-w:m;y=H-this.safe.t-h+(this.safe.t>60?10:14)-(c.slot&&this.cuts[0].side===c.side?h*.3:0)}
+      else{h=Math.min((H-this.safe.t-m)*.62,W*(W<700?.26:.34));w=h*.92;x=R?W-m-w:m;y=H-this.safe.t-h+(this.safe.t>60?10:14)-(c.slot&&this.cuts[0].side===c.side?h*.3:0)}
       const dx=(1-k)*(w+m+30)*(R?1:-1),s=w*.10;c.box={x:x+dx,fx:x,sy:H-y-h,w,h}
       c.poly=[[x+dx+(R?s:0),y+(R?0:h*.03)],[x+dx+w-(R?0:s),y+(R?h*.03:0)],[x+dx+w,y+h-(R?0:h*.05)],[x+dx,y+h-(R?h*.05:0)]]
       const j=Math.sin(c.t*41)*.004*(c.jit||0);const f=V();if(c.who==='gran'||c.who==='chef'){const a=c.who==='gran'?this.gran:this.chef;a.bonePos('head',V(0,c.who==='gran'?.16:.18,0),f);const yaw=a.rot+(c.yaw??(R?-.35:.35)),d=(c.d??1.55)*(1-.04*Math.min(c.t,2));c.cam.position.set(f.x+Math.sin(yaw)*d+j,f.y+.02,f.z+Math.cos(yaw)*d);c.cam.lookAt(f.x+j,f.y,f.z)}
