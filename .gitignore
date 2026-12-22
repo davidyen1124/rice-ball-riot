@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.qa/
+.wrangler/
+.env*
+art/rejects/
+art/pitch/
+research/
+*.blend1
+.DS_Store
+
+.venv/
+art/fonts/
+art/logs/

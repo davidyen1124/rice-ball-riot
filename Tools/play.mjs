@@ -1,0 +1,22 @@
+// node Tools/play.mjs <chapter 0-8> WxH[@dpr] [everyMs=1500] [maxSec=55] [base=http://localhost:5320] – plays a chapter by pressing the big button, one picture per step → .qa/play/<ch>-<size>.jpg
+import {chromium} from 'playwright-core';import sharp from 'sharp';import os from 'os';import {mkdirSync} from 'fs'
+const [ch,size,every='1500',max='55',base='http://localhost:5320']=process.argv.slice(2);const [,w,h,d='1']=size.match(/(\d+)x(\d+)(?:@([\d.]+))?/);mkdirSync('.qa/play',{recursive:true})
+const exe=os.homedir()+'/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell'
+const b=await chromium.launch({executablePath:exe,args:['--use-angle=metal','--enable-gpu','--mute-audio','--autoplay-policy=no-user-gesture-required']});const phone=+w<700||+h<480;const c=await b.newContext({viewport:{width:+w,height:+h},deviceScaleFactor:+d,hasTouch:phone,isMobile:phone});const p=await c.newPage();const errs=[]
+p.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.type()+' '+m.text().slice(0,400))});p.on('pageerror',e=>errs.push('PAGEERROR '+(e.stack||e.message).slice(0,600)));p.on('response',r=>{if(r.status()>=400)errs.push(r.status()+' '+r.url())})
+const t0=Date.now();await p.goto(base+'/');await p.waitForFunction(()=>!document.querySelector('#load')||document.querySelector('#load').classList.contains('done'),null,{timeout:25000}).catch(()=>errs.push('never loaded'));const boot=Date.now()-t0;await p.waitForTimeout(1200)
+const im=[];const log=[];const shot=async()=>{im.push(await p.screenshot())};await shot()
+if(+ch>0){await p.evaluate(()=>document.querySelector('#go').dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,bubbles:true})));await p.waitForTimeout(1400);await p.evaluate(()=>window.dispatchEvent(new Event('blur')));await p.waitForFunction(()=>!document.querySelector('#top').hidden,null,{timeout:8000});await p.waitForTimeout(600)
+  if(+ch>1){await p.waitForFunction(()=>document.querySelector('#card').hidden,null,{timeout:9000});await p.click('#menu');await p.waitForTimeout(150);await p.click(`#toc li:nth-child(${ch}) button`);await p.waitForTimeout(700)}
+  im.length=0;const end=Date.now()+max*1000;let last='',next=0,chip=0,hold=null,done=false
+  while(Date.now()<end&&!done){const s=await p.evaluate(()=>({l:document.querySelector('#go').hidden?'':document.querySelector('#go').textContent,chips:!document.querySelector('#chips').hidden,num:document.querySelector('#num').hidden?'':document.querySelector('#num').textContent,fin:!document.querySelector('#fin').hidden,bal:[...document.querySelectorAll('.b:not(.out) p')].map(x=>x.textContent.replace(/\n/g,'')).join('|')}))
+    if(s.l!==last){log.push(((Date.now()-t0)/1000).toFixed(1)+' ['+s.l+'] '+s.num);last=s.l}
+    if(Date.now()>=next){await shot();next=Date.now()+ +every}
+    if(s.fin||s.l==='翻頁'){await p.waitForTimeout(300);await shot();done=true;break}
+    if(s.l==='看你的漫畫'){await p.waitForTimeout(700);await shot();await p.click('#go',{force:true}).catch(()=>{});await p.waitForTimeout(900);await shot();done=true;break}
+    if(s.l&&!(s.chips&&chip<8)){const g=await p.$('#go');const r=await g.boundingBox();if(r){const x=r.x+r.width/2,y=r.y+r.height/2;const long=/倒粉|加水|搓|輕輕推|揉/.test(s.l);await p.mouse.move(x,y);await p.mouse.down();await p.waitForTimeout(long?420:60);await p.mouse.up();await p.waitForTimeout(long?30:250)}}
+    else if(s.chips&&chip<8&&!s.bal){await p.click(`#chips button:nth-child(${++chip})`,{timeout:2000}).catch(()=>{});await p.waitForTimeout(1500)}
+    else await p.waitForTimeout(120)}
+  log.push(done?'finished at '+((Date.now()-t0)/1000).toFixed(1)+' s':'NOT FINISHED')}
+await b.close();if(process.env.FULL){const D=`.qa/play/${ch}-${w}x${h}`;mkdirSync(D,{recursive:true});await Promise.all(im.map((x,i)=>sharp(x).jpeg({quality:88}).toFile(`${D}/${String(i).padStart(2,'0')}.jpg`)))}const W=w*d,H=h*d,n=im.length,cols=Math.max(1,Math.min(n,Math.round(Math.sqrt(n*H/W*1.5)))),R=Math.ceil(n/cols),s=Math.min(1,2300/(cols*W)),tw=Math.round(W*s),th=Math.round(H*s);const t=await Promise.all(im.map(async(x,i)=>({input:await sharp(x).resize(tw-4,th-4).toBuffer(),left:(i%cols)*tw,top:Math.floor(i/cols)*th})))
+const out=`.qa/play/${ch}-${w}x${h}.jpg`;await sharp({create:{width:cols*tw,height:R*th,channels:3,background:'#2a6'}}).composite(t).jpeg({quality:84}).toFile(out);console.log(out,n,'shots, boot',boot,'ms');console.log(log.join('\n'));if(errs.length)console.log('ERRORS\n'+[...new Set(errs)].slice(0,12).join('\n'))

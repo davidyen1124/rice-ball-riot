@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><base href="/"><style>@font-face{font-family:Round;src:url(/art/fonts/goround.ttf);font-weight:200 900}html,body{margin:0;height:100%;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style><canvas id=c></canvas>
+<script type=module>
+import * as T from 'three'
+import {Stage} from '/src/stage.ts'
+import {Po} from '/src/poses.ts'
+import * as Kit from '/src/kit.ts'
+import {G} from '/src/ink.ts'
+await document.fonts.load('900 40px Round');await document.fonts.load('700 40px Round')
+const st=new Stage(document.getElementById('c'));await st.load(()=>{});Object.assign(window,{st,Po,Kit,G,T,V:Kit.V})
+const fit=()=>st.resize(innerWidth,innerHeight,devicePixelRatio,{t:20,b:20,l:0,r:0});fit();onresize=fit
+st.chef.act(Po.idle);st.gran.act(Po.gran);st.look({y:1.1,w:1.5,h:1.5},true)
+window.run=(n,dt=1/60)=>{for(let i=0;i<n;i++)st.step(dt,dt,window.mouths||{});st.render(dt)}
+window.ok=1
+</script>

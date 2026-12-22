@@ -1,0 +1,8 @@
+// node Tools/cover.mjs – prints the link picture, the icons and the README picture from the page itself (needs npm run dev)
+import {chromium} from 'playwright-core';import sharp from 'sharp';import os from 'os'
+const exe=os.homedir()+'/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell'
+const b=await chromium.launch({executablePath:exe,args:['--use-angle=metal','--enable-gpu','--mute-audio']})
+const page=async(w,h,d,url)=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:d});await p.goto('http://localhost:5320'+url);return p}
+const cover=async(w,h,out,ow,oh)=>{const p=await page(w,h,2,'/');await p.waitForFunction(()=>!document.querySelector('#load'),null,{timeout:25000});await p.addStyleTag({content:'#ui{visibility:hidden}'});await p.waitForTimeout(2600);await sharp(await p.screenshot()).resize(ow,oh).jpeg({quality:86}).toFile(out);await p.close()}
+const icon=async()=>{const p=await page(512,512,2,'/Tools/look.html');await p.waitForFunction('window.ok',null,{timeout:20000});await p.evaluate(`st.fx.uMargin=-40;st.gran.obj.visible=false;st.chef.act(Po.flex);st.chef.face('shout');window.mouths={C:.9};st.look({x:0,y:1.49,z:.1,w:.76,h:.76,pitch:.02},true);st.fx.uBg=1;st.bgTo=1;st.fx.uBgT=6;for(let i=0;i<50;i++)st.step(1/60,1/60,window.mouths);st.fx.uCen?.set(256,256);st.render(1/60)`);const s=await p.screenshot();await sharp(s).resize(180,180).png({palette:true,colours:128}).toFile('public/icon-180.png');await sharp(s).resize(64,64).png().toFile('public/icon-64.png');await sharp(s).resize(512).png().toFile('.qa/icon-512.png');await p.close()}
+await Promise.all([cover(1200,630,'public/og.jpg',1200,630),icon()]);await b.close()
