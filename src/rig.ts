@@ -3,7 +3,7 @@ import * as T from 'three'
 import {mat,newId} from './ink'
 import {V,Spr,Spr3,clamp,mix,expk,ss} from './kit'
 const q1=new T.Quaternion(),q2=new T.Quaternion(),m1=new T.Matrix4(),v1=V(),v2=V(),v3=V(),X=V(1,0,0),Z=V(0,0,1)
-export type Hand={p:T.Vector3,f?:T.Vector3,n?:T.Vector3,c?:number,i?:number,t?:number,world?:boolean,lock?:boolean}   // contact point, finger direction, palm normal, curl, index curl, thumb
+export type Hand={p:T.Vector3,f?:T.Vector3,n?:T.Vector3,c?:number,i?:number,t?:number,world?:boolean,lock?:boolean,o?:T.Vector3}   // o = where the elbow points; contact point, finger direction, palm normal, curl, index curl, thumb
 // How a hand holds a thing, in the thing's own space: c = middle of the handle, a = along the handle towards the thumb, n = from the palm into the handle, r = handle radius (palm to its middle), e = how far along the fingers it lies
 export type Grip={o:T.Object3D,s:'L'|'R',c:T.Vector3,a:T.Vector3,n:T.Vector3,r:number,e?:number,k?:number,i?:number,t?:number}
 const gb=new T.Matrix4(),hb=new T.Matrix4(),gx=V(),gy=V(),gz=V(),gf=V()
@@ -11,7 +11,7 @@ export type Pose={L?:Hand,R?:Hand,lean?:number,twist?:number,roll?:number,y?:num
 export class Actor{
   bones:T.Bone[]=[];sk:T.Skeleton;id:Record<string,number>={};rest:T.Vector3[]=[];par:number[]=[];q:T.Quaternion[]=[];lp:T.Vector3[]=[];lq:T.Quaternion[]=[];ls:T.Vector3[]=[]
   obj=new T.Group();mats:any={};meshes:Record<string,T.SkinnedMesh>={};pos=V();rot=0;tilt=V();scale=1;sq=new Spr(1,260,.32);M=new T.Matrix4();Mi=new T.Matrix4()
-  hand={L:{p:new Spr3(V(.3,.8,.3),190,.62),f:V(0,-1,0),n:V(-1,0,0),c:.3,i:.3,t:.2,w:V(),lk:0},R:{p:new Spr3(V(-.3,.8,.3),190,.62),f:V(0,-1,0),n:V(1,0,0),c:.3,i:.3,t:.2,w:V(),lk:0}} as any
+  hand={L:{o:V(.75,-.55,-.5),p:new Spr3(V(.3,.8,.3),190,.62),f:V(0,-1,0),n:V(-1,0,0),c:.3,i:.3,t:.2,w:V(),lk:0},R:{o:V(-.75,-.55,-.5),p:new Spr3(V(-.3,.8,.3),190,.62),f:V(0,-1,0),n:V(1,0,0),c:.3,i:.3,t:.2,w:V(),lk:0}} as any
   b={lean:new Spr(0,120,.6),twist:new Spr(0,120,.6),roll:new Spr(0,120,.6),y:new Spr(0,170,.5),hx:new Spr(0,150,.55),hy:new Spr(0,150,.55),hz:new Spr(0,150,.5)} as Record<string,Spr>
   pose:(t:number,a:Actor)=>Pose=()=>({});pt=0;t=Math.random()*9;headW=V();headV=V();hat=[new Spr(0,120,.25),new Spr(0,120,.25)];skirt=new Spr(0,80,.3);faces:Record<string,T.Texture>={};shut='';open='';mouth=0;mouthT=0;isOpen=false;headScale=new Spr(1,300,.35);handScale=1;age=0
   fly=0;feet=[V(),V()];rate=1;look:T.Vector3|null=null;ghosts:Ghost[]=[];hatOff=0;ball=.035
@@ -59,7 +59,10 @@ export class Actor{
     this.headScale.to=1+this.mouth*.05;this.headScale.step(dt);const hs=this.headScale.x;this.ls[id.head].set(1+(1-hs)*.4,hs,1);this.mouthT-=dt;const op=this.mouth>.16;if(op!==this.isOpen&&this.mouthT<=0){this.isOpen=op;this.mouthT=.085;this.showFace(op?this.open:this.shut)}
     for(const s of ['L','R'] as const){const g=s==='L'?1:-1,H=this.hand[s],w=(P as any)[s] as Hand|undefined
       if(w){if(w.world)H.p.to.copy(w.p).applyMatrix4(this.Mi);else H.p.to.copy(w.p);H.lk=w.lock?Math.min(1,H.lk+dt*6):0;const k=Math.max(expk(16,dt),H.lk*H.lk);if(w.f){v1.copy(w.f);if(w.world)v1.transformDirection(this.Mi);H.f.lerp(v1.normalize(),k).normalize()}if(w.n){v1.copy(w.n);if(w.world)v1.transformDirection(this.Mi);H.n.lerp(v1.normalize(),k).normalize()}H.c=mix(H.c,w.c??.25,k);H.i=mix(H.i,w.i??w.c??.25,k);H.t=mix(H.t,w.t??.1,k)}
-      H.p.step(dt);if(H.lk>0){H.p.x.lerp(H.p.to,H.lk*H.lk);if(H.lk===1)H.p.v.set(0,0,0)}this.arm(s,g,A,H.p.x,H.f,H.n,H.c,H.i,H.t,this.lp,this.lq,this.ls)
+      H.p.step(dt);if(H.lk>0){H.p.x.lerp(H.p.to,H.lk*H.lk);if(H.lk===1)H.p.v.set(0,0,0)}
+      // a hand never sinks into the table, however squashed or fast he is
+      {const p=gz.copy(H.p.x).applyMatrix4(this.M),fy=gy.copy(H.f).transformDirection(this.M).y,lo=.835+Math.max(0,-fy)*.11;if(p.z>.36&&p.z<1.16&&Math.abs(p.x)<1.27&&p.y<lo&&p.y>.3){p.y=lo;H.p.x.copy(p.applyMatrix4(this.Mi))}}
+      H.o.lerp(w?.o??v2.set(g*.75,-.55,-.5),expk(14,dt));this.arm(s,g,A,H.p.x,H.f,H.n,H.c,H.i,H.t,this.lp,this.lq,this.ls,H.o)
       H.w.copy(H.p.x).applyMatrix4(this.M)
       // legs: planted feet, or dangling when flying
       const li=id['leg'+s],si=id['shin'+s],fi=id['foot'+s],hp=id.hips;v1.subVectors(this.rest[li],this.rest[hp]).applyQuaternion(this.lq[hp]);const S=this.lp[li].addVectors(this.lp[hp],v1).clone(),r=this.rest[fi]
@@ -72,10 +75,10 @@ export class Actor{
     this.bonePos('hat1',V(),v3);if(dt>0){v1.subVectors(v3,this.headW).multiplyScalar(1/Math.max(dt,.004));if(v1.length()>12)v1.setLength(12);this.headV.lerp(v1,.5);v2.copy(this.headV).applyAxisAngle(V(0,1,0),-this.rot);this.hat[0].to=clamp(-v2.z*.28+v2.y*.05,-1.1,1.1);this.hat[1].to=clamp(v2.x*.28,-1.1,1.1);this.skirt.to=clamp(-v2.z*.2-B.lean.x*.6,-.5,.7)}this.headW.copy(v3);this.hat[0].step(dt);this.hat[1].step(dt);this.skirt.step(dt)
   }
   lookS=V()
-  arm(s:'L'|'R',g:number,A:any,p:T.Vector3,f:T.Vector3,nr:T.Vector3,c:number,ic:number,th:number,lp:T.Vector3[],lq:T.Quaternion[],ls:T.Vector3[]){
+  arm(s:'L'|'R',g:number,A:any,p:T.Vector3,f:T.Vector3,nr:T.Vector3,c:number,ic:number,th:number,lp:T.Vector3[],lq:T.Quaternion[],ls:T.Vector3[],o?:T.Vector3){
     const id=this.id,a=id['arm'+s],b=id['fore'+s],h=id['hand'+s],ch=id.chest
     v1.subVectors(this.rest[a],this.rest[ch]).applyQuaternion(this.lq[ch]);const S=V().addVectors(this.lp[ch],v1)
-    const W=V().copy(p).addScaledVector(f,-.085*this.handScale).addScaledVector(nr,-.03),E=V(),pole=V(g*.75,-.55,-.5).applyQuaternion(this.lq[ch]);const la=A.e-A.s,lb=A.w-A.e
+    const W=V().copy(p).addScaledVector(f,-.085*this.handScale).addScaledVector(nr,-.03),E=V(),pole=(o?V().copy(o):V(g*.75,-.55,-.5)).applyQuaternion(this.lq[ch]);const la=A.e-A.s,lb=A.w-A.e
     const k=this.limb(S,W,la,lb,pole,E);lp[a].copy(S);lp[b].copy(E);lp[h].copy(W)
     const R=V(g,0,0),thin=1/Math.sqrt(k);lq[a].setFromUnitVectors(R,v1.subVectors(E,S).normalize());ls[a].set(k,thin,thin)
     lq[b].setFromUnitVectors(R,v1.subVectors(W,E).normalize());ls[b].set(k,thin,thin)

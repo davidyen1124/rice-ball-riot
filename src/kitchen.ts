@@ -59,10 +59,10 @@ export async function buildKitchen(scene:T.Scene){
   // the neighbourhood loudspeaker
   const sp=group(mesh(lathe([[.03,-.16],[.05,-.12],[.055,-.02],[.09,.06],[.17,.15],[.175,.17],[.155,.165],[.07,.05],[.0,.03]],28),{col:'#C9D2CF',side:T.DoubleSide},0,0,0,Math.PI/2),mesh(cyl(.05,.05,.1),{col:C.steel2},0,0,-.2,Math.PI/2),mesh(cyl(.018,.018,2.4,10),{col:C.steel2},0,-1.25,-.1));sp.position.set(-.80,1.86,-1.62);sp.rotation.set(.08,.35,0);add(noCast(sp));K.speaker=poke('speaker',sp)
   // counter with a floral curtain
-  const top=mesh(rbox(2.5,.07,.80,.03,3),{map:tx.terrazzo,env:.5,flourK:1.4},0,TY-.035,.70);add(top);K.table=top
-  add(mesh(rbox(2.52,.035,.82,.015),{col:C.wood,env:.5},0,TY-.085,.70))
+  const top=mesh(rbox(2.5,.07,.70,.03,3),{map:tx.terrazzo,env:.5,flourK:1.4},0,TY-.035,.75);add(top);K.table=top
+  add(mesh(rbox(2.52,.035,.71,.015),{col:C.wood,env:.5},0,TY-.085,.755))
   const cg=new T.PlaneGeometry(2.44,.66,150,1),cp=cg.attributes.position,cu=cg.attributes.uv;for(let i=0;i<cp.count;i++){const x=cp.getX(i);cp.setZ(i,Math.sin(x*34)*.017*(cp.getY(i)<0?1.5:.8));cu.setXY(i,x*1.35+.5,cp.getY(i)*1.35+.5)}cg.computeVertexNormals();add(mesh(cg,{map:cloth,env:.5,flourK:.3},0,TY-.43,1.06))
-  add(mesh(rbox(.06,.7,.70),{col:C.wood2,env:.5},-1.19,TY-.44,.70),mesh(rbox(.06,.7,.70),{col:C.wood2,env:.5},1.19,TY-.44,.70))
+  add(mesh(rbox(.06,.7,.60),{col:C.wood2,env:.5},-1.19,TY-.44,.75),mesh(rbox(.06,.7,.60),{col:C.wood2,env:.5},1.19,TY-.44,.75))
   // stove corner
   const st=group(mesh(rbox(1.3,.05,.72,.015),{col:C.steel},0,.86,0),mesh(rbox(1.26,.82,.68,.02),{col:'#DCE3DD'},0,.42,0),...[-.32,.32].map(x=>mesh(rbox(.56,.6,.02,.02),{col:C.teal},x,.42,.345)),...[-.09,.09].map(x=>mesh(rbox(.03,.12,.03,.01),{col:C.steel2},x,.52,.37)),
     mesh(torus(.17,.022),{col:'#2A2422'},.0,.905,-.02,Math.PI/2),mesh(cyl(.10,.13,.04),{col:'#2A2422'},0,.895,-.02),...[0,1,2,3].map(i=>mesh(rbox(.05,.03,.13,.008),{col:'#2A2422'},Math.cos(i*Math.PI/2+.78)*.2,.915,Math.sin(i*Math.PI/2+.78)*.2-.02,0,-i*Math.PI/2+.78)))
@@ -91,8 +91,8 @@ export async function buildKitchen(scene:T.Scene){
   const lamp=group(mesh(cyl(.006,.006,.75,6),{col:C.ink},0,.42,0),mesh(cyl(.09,.17,.07),{col:C.teal},0,.03,0),mesh(torus(.20,.026),{col:'#FFFFFF',unlit:1},0,-.02,0,Math.PI/2),mesh(cyl(.003,.003,.28,6),{col:C.ink},.05,-.16,0),mesh(sphere(.016,12,8),{col:C.red},.05,-.31,0));lamp.position.set(.10,2.56,.42);add(lamp);K.lamp=poke('lamp',lamp);K.lampS=new Spr(0,22,.06);K.lampT=new Spr(0,18,.06);K.upd.push((dt:number)=>{lamp.rotation.z=K.lampS.step(dt);lamp.rotation.x=K.lampT.step(dt)})
   // table dressing that stays
   const bott=(x:number,z:number,h:number,r:number,col:string,cap:string,lab:string)=>{const g=group(mesh(lathe([[0,0],[r,0],[r,h*.55],[r*.38,h*.78],[r*.36,h*.95],[0,h*.95]],22),{col,env:.5}),mesh(cyl(r*.44,r*.44,h*.09,16),{col:cap,env:.5},0,h*.97,0),mesh(cyl(r*1.02,r*1.02,h*.26,22,true),{col:lab,env:.5},0,h*.28,0));g.position.set(x,TY,z);add(g);return g}
-  K.bottles=[bott(1.02,.48,.27,.038,'#5B2A1C',C.red,C.must),bott(1.12,.60,.23,.035,'#BFD9C4',C.teal,'#FFFDF4'),bott(.99,.66,.16,.03,C.red,C.ink,'#FFFDF4')]
-  const steam=group(...[0,1].map(i=>group(mesh(cyl(.17,.17,.085,32,true),{col:'#DDB36B',env:.5,side:T.DoubleSide},0,.043+i*.088,0),mesh(torus(.17,.009),{col:C.wood2,env:.5},0,.012+i*.088,0,Math.PI/2),mesh(torus(.17,.009),{col:C.wood2,env:.5},0,.078+i*.088,0,Math.PI/2))),mesh(lathe([[.178,.17],[.17,.19],[.09,.215],[0,.22]],32),{col:'#E6C27E',env:.5}),mesh(torus(.03,.009),{col:C.wood2,env:.5},0,.24,0));steam.position.set(-1.02,TY,.56);add(steam);K.steamer=poke('steamer',steam)
+  K.bottles=[bott(1.06,.46,.27,.038,'#5B2A1C',C.red,C.must),bott(1.165,.52,.23,.035,'#BFD9C4',C.teal,'#FFFDF4'),bott(1.09,.60,.16,.03,C.red,C.ink,'#FFFDF4')]
+  const steam=group(...[0,1].map(i=>group(mesh(cyl(.17,.17,.085,32,true),{col:'#DDB36B',env:.5,side:T.DoubleSide},0,.043+i*.088,0),mesh(torus(.17,.009),{col:C.wood2,env:.5},0,.012+i*.088,0,Math.PI/2),mesh(torus(.17,.009),{col:C.wood2,env:.5},0,.078+i*.088,0,Math.PI/2))),mesh(lathe([[.178,.17],[.17,.19],[.09,.215],[0,.22]],32),{col:'#E6C27E',env:.5}),mesh(torus(.03,.009),{col:C.wood2,env:.5},0,.24,0));steam.position.set(-1.05,TY,.59);add(steam);K.steamer=poke('steamer',steam)
   // hero props, shown per chapter
   const hide=(o:T.Object3D)=>{o.visible=false;add(o);return o}
   const bowl=(r:number,h:number,col:string)=>group(mesh(lathe([[0,.012],[r*.42,.012],[r*.45,0],[r*.5,0],[r*.52,.02],[r*.86,h*.55],[r,h],[r*.965,h+.004],[r*.82,h*.56],[r*.44,.035],[0,.03]],44),{col,env:.75,side:T.DoubleSide}))

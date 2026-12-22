@@ -22,7 +22,7 @@ export class Stage{
     this.chef=new Actor(ch,{face:cf[0],torso:tx.torso,cloth:kit.cloth},2);CF.forEach((f,i)=>this.chef.faces[f]=cf[i]);this.chef.face('talk','smug')
     this.gran=new Actor(gr,{face:gf[0],blouse:tx.blouse},1);GF.forEach((f,i)=>this.gran.faces[f]=gf[i]);this.gran.face('talk','flat')
     this.scene.add(this.chef.obj,this.gran.obj);this.gran.pos.set(-1.72,0,-.12);this.gran.rot=.5
-    const s=this.scene;this.puffs=new Puffs(s,this.mob?90:130,'#FFFDF6');this.steam=new Puffs(s,40,'#FFFFFF',-1.1);this.drops=new Drops(s,170);this.letters=new Letters(s,this.cam);this.dough=new Dough(s);this.doughB=new Dough(s);this.water=new Stream(s,'#8FD3DE');this.red=new Stream(s,'#D4202A');this.balls=new Balls(s,tx.balls,this.mob?56:76);this.X=buildProps(s)
+    const s=this.scene;this.puffs=new Puffs(s,this.mob?90:130,'#FFFDF6');this.steam=new Puffs(s,40,'#FFFFFF',-1.1);this.drops=new Drops(s,170);this.letters=new Letters(s,this.cam);this.dough=new Dough(s);this.doughB=new Dough(s);this.water=new Stream(s,'#8FD3DE');this.red=new Stream(s,'#D4202A');this.balls=new Balls(s,tx.balls,this.mob?56:76);this.balls.solids=[{o:kit.steamer,r:.18,h:.22},...kit.bottles.map((o:any)=>({o,r:.038,h:.24})),{o:kit.pot,r:.32,h:.32},{o:kit.rice,r:.165,h:.11},{o:kit.bowl,r:.27,h:.17},{o:kit.tray,r:.46,h:.04}];this.X=buildProps(s)
     // extras worn or held by the cook
     const o=(m:T.Object3D)=>{m.visible=false;m.matrixAutoUpdate=false;m.traverse(x=>x.layers.set(2));s.add(m);return m}
 const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,flourK:0,...(i?{}:{id:this.dough.u.uId.value})})))
@@ -46,6 +46,8 @@ const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,f
     const spare=Math.max(0,vh*px-s.h!);c.p.to.set(s.x!,s.y!+spare*.30,s.z!);c.yaw.to=s.yaw!;c.roll.to=s.roll!;this.fov=s.fov!
     // the camera stays under the ceiling: from far back it looks along the room instead of down into it
     c.pit.to=c.p.to.y<3?Math.min(s.pitch!,Math.asin(clamp((3.05-c.p.to.y)/c.d.to,-1,1))):s.pitch!}
+  // run f with the camera already where it is going, so that what is placed now still fits when it gets there
+  ahead<R>(f:()=>R):R{const c=this.c,cam=this.cam,p=cam.position.clone(),q=cam.quaternion.clone(),o=cam.fov,put=()=>{cam.updateProjectionMatrix();cam.updateMatrixWorld()};const x=c.p.to,y=c.yaw.to,k=c.pit.to,d=c.d.to;cam.fov=this.fov;cam.position.set(x.x+Math.sin(y)*Math.cos(k)*d,Math.max(.12,x.y+Math.sin(k)*d),x.z+Math.cos(y)*Math.cos(k)*d);cam.up.set(0,1,0);cam.lookAt(x);cam.rotateZ(c.roll.to);put();const r=f();cam.fov=o;cam.position.copy(p);cam.quaternion.copy(q);put();return r}
   resize(W:number,H:number,dpr:number,safe:any){this.safe=safe;const ch=this.press.size(W,H,dpr);this.W=W;this.H=H;this.aim();if(ch){this.c.d.x=this.c.d.to}}
   project(p:T.Vector3){const q=p.clone().project(this.cam);return{x:(q.x*.5+.5)*this.W,y:(-.5*q.y+.5)*this.H,z:q.z}}
   ray(x:number,y:number){const r=new T.Raycaster();r.layers.mask=0b1111111;r.setFromCamera(new T.Vector2(x/this.W*2-1,1-y/this.H*2),this.cam);return r}
@@ -60,7 +62,7 @@ const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,f
     this.cuts.forEach(c=>{const k=clamp(c.k.x,0,1.15),R=c.side==='R';let x,y,w,h;const m=this.fx.uMargin+8
       if(por){w=Math.min(W*.60,H*.42);h=Math.min(H*.255,w*1.02);const y0=this.safe.t+(c.slot?H*.33:56)
         // the panel ends above the cook's eyebrows when there is room for it
-        if(!c.slot&&!c.out){const q=this.project(this.chef.bonePos('head',V(0,.47,.2))),v=q.y-y0>96?Math.min(h,q.y-y0):h;c.lim=c.lim===undefined?v:mix(c.lim,v,.12)}if(c.lim<h){w=Math.min(w,c.lim*1.34);h=c.lim}
+        if(!c.slot&&!c.out){const q=this.project(this.chef.bonePos('head',V(0,.47,.2))),v=q.y-y0>34?Math.max(92,Math.min(h,q.y-y0)):h;c.lim=c.lim===undefined?v:mix(c.lim,v,.12)}if(c.lim<h){w=Math.min(w,c.lim*1.34);h=c.lim}
         x=R?W-m-w:m;y=H-h-y0}
       else{h=Math.min((H-this.safe.t-m)*.62,W*(W<700?.26:.34));w=h*.92;x=R?W-m-w:m;y=H-this.safe.t-h+(this.safe.t>60?10:14)-(c.slot&&this.cuts[0].side===c.side?h*.3:0)}
       const dx=(1-k)*(w+m+30)*(R?1:-1),s=w*.10;c.box={x:x+dx,fx:x,sy:H-y-h,w,h}
