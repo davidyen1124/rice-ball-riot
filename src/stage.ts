@@ -10,7 +10,7 @@ import {buildProps} from './props'
 export type Shot={x?:number,y?:number,z?:number,w?:number,h?:number,yaw?:number,pitch?:number,roll?:number,fov?:number}
 export class Stage{
   scene=new T.Scene();cam=new T.PerspectiveCamera(32,1,.1,40);press:Press;K:any;X!:ReturnType<typeof buildProps>;chef!:Actor;gran!:Actor;puffs!:Puffs;steam!:Puffs;drops!:Drops;letters!:Letters;dough!:Dough;doughB!:Dough;water!:Stream;red!:Stream;balls!:Balls
-  t=0;fx:any={uBg:0,uBgT:1,uFocus:0,uFlash:0,uGrey:0,uMargin:10,uCen:new T.Vector2(),uTone:new T.Color(1,1,1)};bgTo=0;focusTo=0;W=1;H=1;safe={t:0,b:0,l:0,r:0}
+  t=0;fx:any={uBg:0,uBgT:1,uFocus:0,uFlash:0,uGrey:0,uMargin:10,uBot:0,uCen:new T.Vector2(),uTone:new T.Color(1,1,1)};bgTo=0;focusTo=0;W=1;H=1;safe={t:0,b:0,l:0,r:0}
   c={p:new Spr3(V(0,1.1,.2),60,.85),d:new Spr(4,60,.85),yaw:new Spr(0,60,.85),pit:new Spr(.12,60,.85),roll:new Spr(0,60,.8),punch:new Spr(0,190,.42)};shot:Shot={};shake=0;fov=32;sway=1
   cuts:any[]=[];who:any={};grips!:Record<string,Grip>;held=new Map<Grip,Actor>();mob:boolean;cen=V(0,1.2,.2)
   constructor(canvas:HTMLCanvasElement){this.mob=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700;this.press=new Press(canvas,this.mob);this.cam.layers.mask=0b1111111}
@@ -47,8 +47,8 @@ const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,f
     // the camera stays under the ceiling: from far back it looks along the room instead of down into it
     c.pit.to=c.p.to.y<3?Math.min(s.pitch!,Math.asin(clamp((3.05-c.p.to.y)/c.d.to,-1,1))):s.pitch!}
   // run f with the camera already where it is going, so that what is placed now still fits when it gets there
-  ahead<R>(f:()=>R):R{const c=this.c,cam=this.cam,p=cam.position.clone(),q=cam.quaternion.clone(),o=cam.fov,put=()=>{cam.updateProjectionMatrix();cam.updateMatrixWorld()};const x=c.p.to,y=c.yaw.to,k=c.pit.to,d=c.d.to;cam.fov=this.fov;cam.position.set(x.x+Math.sin(y)*Math.cos(k)*d,Math.max(.12,x.y+Math.sin(k)*d),x.z+Math.cos(y)*Math.cos(k)*d);cam.up.set(0,1,0);cam.lookAt(x);cam.rotateZ(c.roll.to);put();const r=f();cam.fov=o;cam.position.copy(p);cam.quaternion.copy(q);put();return r}
-  resize(W:number,H:number,dpr:number,safe:any){this.safe=safe;const ch=this.press.size(W,H,dpr);this.W=W;this.H=H;this.aim();if(ch){this.c.d.x=this.c.d.to}}
+  ahead<R>(f:()=>R):R{const c=this.c,cam=this.cam,p=cam.position.clone(),q=cam.quaternion.clone(),o=cam.fov,put=()=>{cam.updateProjectionMatrix();cam.updateMatrixWorld()};const x=c.p.to,y=c.yaw.to,k=c.pit.to,d=c.d.to;cam.setViewOffset(this.W,this.H,(this.safe.r-this.safe.l)/2,(this.safe.b-this.safe.t)/2,this.W,this.H);cam.fov=this.fov;cam.position.set(x.x+Math.sin(y)*Math.cos(k)*d,Math.max(.12,x.y+Math.sin(k)*d),x.z+Math.cos(y)*Math.cos(k)*d);cam.up.set(0,1,0);cam.lookAt(x);cam.rotateZ(c.roll.to);put();const r=f();cam.fov=o;cam.position.copy(p);cam.quaternion.copy(q);put();return r}
+  resize(W:number,H:number,dpr:number,safe:any){this.cuts.forEach(c=>{c.lim=c.y0=undefined});this.safe=safe;const ch=this.press.size(W,H,dpr);this.W=W;this.H=H;this.aim();if(ch){this.c.d.x=this.c.d.to}}
   project(p:T.Vector3){const q=p.clone().project(this.cam);return{x:(q.x*.5+.5)*this.W,y:(-.5*q.y+.5)*this.H,z:q.z}}
   ray(x:number,y:number){const r=new T.Raycaster();r.layers.mask=0b1111111;r.setFromCamera(new T.Vector2(x/this.W*2-1,1-y/this.H*2),this.cam);return r}
   bump(v=.5){this.shake=Math.min(1.4,this.shake+v)}
@@ -60,11 +60,15 @@ const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,f
   private layoutCuts(dt:number){for(const n of ['speaker','grandpa']){const e=this.cuts.some(c=>c.who===n)?.5:0;this.K[n].traverse((x:any)=>{if(x.material)x.material.uniforms.uEnv.value=e})}
     const W=this.W,H=this.H,por=H>W*1.05;this.cuts=this.cuts.filter(c=>{c.t+=dt;c.k.step(dt);return !(c.out&&c.k.x<.02)})
     this.cuts.forEach(c=>{const k=clamp(c.k.x,0,1.15),R=c.side==='R';let x,y,w,h;const m=this.fx.uMargin+8
-      if(por){w=Math.min(W*.60,H*.42);h=Math.min(H*.255,w*1.02);const y0=this.safe.t+(c.slot?H*.33:56)
+      if(por){w=Math.min(W*.60,H*.42);h=Math.min(H*.255,w*1.02);let y0=this.safe.t+(c.slot?H*.33:56)
         // the panel ends above the cook's eyebrows when there is room for it
-        if(!c.slot&&!c.out){const q=this.project(this.chef.bonePos('head',V(0,.47,.2))),v=q.y-y0>34?Math.max(92,Math.min(h,q.y-y0)):h;c.lim=c.lim===undefined?v:mix(c.lim,v,.12)}if(c.lim<h){w=Math.min(w,c.lim*1.34);h=c.lim}
+        if(!c.slot&&!c.out){const q=this.project(this.chef.bonePos('head',V(0,.47,.2))),v=q.y-y0>34?Math.max(92,Math.min(h,q.y-y0)):q.y>0&&!this.chef.fly?92:h;c.lim=c.lim===undefined?v:mix(c.lim,v,.12)}if(c.lim<h){w=Math.min(w,c.lim*1.34);h=c.lim}
+        // a second panel goes under his chin
+        if(c.slot){const q=this.project(this.chef.bonePos('head',V(0,-.03,.2)));c.y0??=clamp(q.y+6,y0,Math.max(y0,H-this.safe.b-h+20));y0=c.y0}
         x=R?W-m-w:m;y=H-h-y0}
-      else{h=Math.min((H-this.safe.t-m)*.62,W*(W<700?.26:.34));w=h*.92;x=R?W-m-w:m;y=H-this.safe.t-h+(this.safe.t>60?10:14)-(c.slot&&this.cuts[0].side===c.side?h*.3:0)}
+      else{h=Math.min((H-this.safe.t-m)*.62,W*(W<700?.26:.34));w=h*.92;
+        // beside him, not over his cheek
+        if(!R&&!c.out){const q=this.project(this.chef.bonePos('head',V(-.24,.19,.12))),v=!this.chef.fly&&q.x>0&&q.x-m<w?Math.max(84,q.x-m):w;c.lim=c.lim===undefined?v:mix(c.lim,v,.12)}if(!R&&c.lim<w){w=c.lim;h=w/.92}x=R?W-m-w:m;y=H-this.safe.t-h+(this.safe.t>60?10:14)-(c.slot&&this.cuts[0].side===c.side?h*.3:0)}
       const dx=(1-k)*(w+m+30)*(R?1:-1),s=w*.10;c.box={x:x+dx,fx:x,sy:H-y-h,w,h}
       c.poly=[[x+dx+(R?s:0),y+(R?0:h*.03)],[x+dx+w-(R?0:s),y+(R?h*.03:0)],[x+dx+w,y+h-(R?0:h*.05)],[x+dx,y+h-(R?h*.05:0)]]
       const j=Math.sin(c.t*41)*.004*(c.jit||0);const f=V();if(c.who==='gran'||c.who==='chef'){const a=c.who==='gran'?this.gran:this.chef;a.bonePos('head',V(0,c.who==='gran'?.16:.18,0),f);const yaw=a.rot+(c.yaw??(R?-.35:.35)),d=(c.d??1.55)*(1-.04*Math.min(c.t,2));c.cam.position.set(f.x+Math.sin(yaw)*d+j,f.y+.02,f.z+Math.cos(yaw)*d);c.cam.lookAt(f.x+j,f.y,f.z)}

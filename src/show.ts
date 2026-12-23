@@ -67,7 +67,7 @@ export class Show{
   slam(k=1){this.st.boom(k);S.boom(k)}
   // ---- keep this frame as a panel of the last page
   snap(i:number,at?:T.Vector3){this.want={i,at}}
-  kept(cv:HTMLCanvasElement){if(this.after){const f=this.after;this.after=null;f(cv)}if(!this.want)return;const {i}=this.want;this.want=null;const c=document.createElement('canvas'),W=cv.width,H=cv.height,k=W/this.st.W,m=16*k,sf=this.st.safe;const x=m,y=(sf.t*.35+8)*k,w=W-2*m,h=H-y-Math.max(m,sf.b*.55*k);const s=Math.min(1,1000/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d')!.drawImage(cv,x,y,w,h,0,0,c.width,c.height);const h0=this.head();(c as any).fx=clamp((h0.x*k-x)/w,.2,.8);(c as any).fy=clamp((h0.y*k-y)/h,.2,.8);this.shots[i]=c}
+  kept(cv:HTMLCanvasElement){if(this.after){const f=this.after;this.after=null;f(cv)}if(!this.want)return;const {i}=this.want;this.want=null;const c=document.createElement('canvas'),W=cv.width,H=cv.height,k=W/this.st.W,m=16*k,sf=this.st.safe;const x=m,y=(sf.t*.35+8)*k,w=W-2*m,h=H-y-Math.max(m+this.st.fx.uBot*k,sf.b*.55*k);const s=Math.min(1,1000/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d')!.drawImage(cv,x,y,w,h,0,0,c.width,c.height);const h0=this.head();(c as any).fx=clamp((h0.x*k-x)/w,.2,.8);(c as any).fy=clamp((h0.y*k-y)/h,.2,.8);this.shots[i]=c}
   // ---- a clean kitchen
   reset(){const {st,ui}=this,K=st.K,X=st.X,c=st.chef,g=st.gran;for(const o of this.jolts.keys())o.rotation.z=o.userData.z0;this.jolts.clear();this.waits=[];this.upd=[];this.tapped=null;this.unoffer();this.bgOn=0;ui.hush();ui.cap();ui.num();ui.flour(0);ui.chips.hidden=true;ui.chips.replaceChildren();S.quiet();S.hush()
     for(const o of [K.scale,K.bowl,K.mound,K.sack,K.ladleW,K.dye,K.tray,K.ladle,K.lid,K.rice,X.water,X.foam,X.cloud,...X.tops,...X.title,st.who.mask,st.who.beard,st.who.halo,st.who.slip,st.who.slipG,st.dough.m,st.doughB.m])o.visible=false
@@ -76,5 +76,5 @@ export class Show{
     for(const d of [st.dough,st.doughB]){d.h.forEach(h=>{h.hold=false;h.d.set(0,0,0);h.v.set(0,0,0);h.o.set(0,0,0)});d.u.uTintK.value=0;d.u.uSoft.value=1;d.u.uHS.value=[.16,.16,.16];d.sq.x=1;d.sq.v=0}st.balls.face.set(0,0,1);st.balls.onHit=()=>{}}
 }
 const st0=(c:any)=>({x:c.box.fx,y:c.box.sy??0})
-const cen=(c:any,st:Stage,fy:number)=>{const b=c.box;return{x:b.fx+b.w/2,y:b.sy+b.h*fy,r:b.w*.34,L:b.fx-8,R:b.fx+b.w+8}}
+const cen=(c:any,st:Stage,fy:number)=>{const b=c.box;return{x:b.fx+b.w/2,y:b.sy+b.h*fy,r:b.w*.34,L:b.fx-8,R:b.fx+b.w+8,T:b.sy-8,B:b.sy+b.h+8}}
 export {CH,TY,mix}

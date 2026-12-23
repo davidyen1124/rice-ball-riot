@@ -11,7 +11,7 @@ async function boot(){
   S.preload();const fonts=Promise.all([document.fonts.load('900 40px Round','湯圓'),document.fonts.load('700 40px Round','湯圓')]);await fonts
   const st=new Stage(canvas),ui=new UI(),show=new Story(st,ui);await st.load(k=>{bar.style.width=k*100+'%'})
   let W=0,H=0,vh=0
-  const fit=()=>{const w=innerWidth,h=Math.max(innerHeight,canvas.clientHeight||0),v=Math.round(visualViewport?.height??innerHeight);if(visualViewport&&visualViewport.scale>1.01)return;W=w;H=h;vh=Math.min(v,innerHeight);const s=ui.size(W,vh);st.resize(W,H,Math.min(devicePixelRatio||1,2),{...s,b:s.b+H-vh})}
+  const fit=()=>{const w=innerWidth,h=Math.max(innerHeight,canvas.clientHeight||0),v=Math.round(visualViewport?.height??innerHeight);if(visualViewport&&visualViewport.scale>1.01)return;W=w;H=h;vh=Math.min(v,innerHeight);const s=ui.size(W,vh);st.resize(W,H,Math.min(devicePixelRatio||1,2),{...s,b:s.b+H-vh});st.fx.uBot=H-vh}
   fit()
   // chapters replace layout(); whatever they set, the free area is measured first
   let own:()=>void=()=>{};Object.defineProperty(show,'layout',{get:()=>()=>{fit();own()},set:f=>{own=f}})

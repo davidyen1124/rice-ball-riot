@@ -79,6 +79,8 @@ dialog li [aria-current]{background:var(--must)}@media(hover:hover){dialog li bu
   dialog{padding:16px}dialog ol{gap:9px}dialog li button{height:148px;padding:10px 3px;gap:5px}dialog li b{font-size:14px}dialog li span{font-size:18px}
 }
 @media(orientation:portrait){#fin{flex-direction:column}#fin p{flex-direction:row;gap:12px}#fin button{min-width:0;padding:0 20px;font-size:20px;height:60px}}
+/* cover, sideways: the title fills the left half, so the button stands on the right */
+@media(min-height:481px) and (orientation:landscape){#ui:has(#top[hidden]) #act{align-items:flex-end;right:calc(var(--r) + max(40px,4.5vw))}}
 @media(max-height:480px) and (orientation:landscape){
   #num{position:static}
   #act{left:auto;right:calc(var(--r) + 16px);bottom:calc(var(--b) + 18px);align-items:flex-end}#go{min-width:128px;height:62px;font-size:23px;padding:0 20px}

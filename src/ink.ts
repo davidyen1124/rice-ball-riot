@@ -118,7 +118,7 @@ export function mat(o:MO={}){
 const QV=/*glsl*/`out vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`
 const QF=/*glsl*/`
 precision highp float; precision highp int; in vec2 vUv; out vec4 o;
-uniform sampler2D tA,tB,tD; uniform vec2 uRes,uOff,uFull; uniform float uPx,uNear,uFar,uT,uBoil,uBg,uFocus,uFlash,uMargin,uGrey,uLine,uDotK; uniform int uBgT; uniform vec2 uCen; uniform vec3 uPaper,uInk,uTone;
+uniform sampler2D tA,tB,tD; uniform vec2 uRes,uOff,uFull; uniform float uPx,uNear,uFar,uT,uBoil,uBg,uFocus,uFlash,uMargin,uBot,uGrey,uLine,uDotK; uniform int uBgT; uniform vec2 uCen; uniform vec3 uPaper,uInk,uTone;
 uniform vec2 uPoly[4]; uniform int uCut; uniform float uShake;
 float h1(float x){return fract(sin(x*127.1)*43758.5453);}
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -152,7 +152,7 @@ void main(){
   vec2 fc=vUv*uRes, css=(fc+uOff)/uPx;
   float edge=1e4;
   if(uCut==1){ edge=min(min(side(css,uPoly[0],uPoly[1]),side(css,uPoly[1],uPoly[2])),min(side(css,uPoly[2],uPoly[3]),side(css,uPoly[3],uPoly[0]))); if(edge<-5.)discard; if(edge<0.){o=vec4(uPaper,1.);return;} }
-  else { vec2 q=min(css,uFull-css)-uMargin; edge=min(q.x,q.y)+(vn(css*.05+uBoil)-.5)*.7; if(edge<0.){float n=.965+.035*h2(floor(css*1.3));o=vec4(uPaper*n,1.);return;} }
+  else { vec2 q=min(css-vec2(0.,uBot),uFull-css)-uMargin; edge=min(q.x,q.y)+(vn(css*.05+uBoil)-.5)*.7; if(edge<0.){float n=.965+.035*h2(floor(css*1.3));o=vec4(uPaper*n,1.);return;} }
   vec2 tx=1./uRes, wob=(vec2(vn(css*.045+uBoil*3.1),vn(css*.045+17.+uBoil*2.3))-.5)*1.7*uPx, uv=vUv+wob*tx;
   vec4 B=texture(tB,uv); float d0=lin(texture(tD,uv).r); float env=B.a;
   float near=clamp(3.4/d0,.42,1.25); float wt=.62+.75*vn(css*.018+B.b*40.);
@@ -190,7 +190,7 @@ export class Press{
     this.lc=new T.OrthographicCamera(-3.1,3.1,2.9,-1.9,.1,14);this.lc.position.copy(LIGHT).multiplyScalar(7).add(new T.Vector3(.2,.9,0));this.lc.lookAt(.2,.9,0);this.lc.layers.mask=0b111;this.lc.updateMatrixWorld()
     G.uShadowM.value.multiplyMatrices(this.lc.projectionMatrix,this.lc.matrixWorldInverse)
     this.dummy=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);this.dummy.needsUpdate=true
-    const mk=()=>new T.ShaderMaterial({glslVersion:T.GLSL3,vertexShader:QV,fragmentShader:QF,depthTest:false,depthWrite:false,uniforms:{tA:{value:null},tB:{value:null},tD:{value:null},uRes:{value:new T.Vector2()},uOff:{value:new T.Vector2()},uFull:{value:new T.Vector2()},uPx:{value:1},uNear:{value:.1},uFar:{value:40},uT:{value:0},uBoil:{value:0},uBg:{value:0},uBgT:{value:1},uFocus:{value:0},uFlash:{value:0},uMargin:{value:10},uGrey:{value:0},uLine:{value:1.75},uDotK:{value:1},uCen:{value:new T.Vector2()},uPaper:{value:PAPER},uInk:{value:INK},uTone:{value:new T.Color(1,1,1)},uPoly:{value:[0,1,2,3].map(()=>new T.Vector2())},uCut:{value:0},uShake:{value:0}}})
+    const mk=()=>new T.ShaderMaterial({glslVersion:T.GLSL3,vertexShader:QV,fragmentShader:QF,depthTest:false,depthWrite:false,uniforms:{tA:{value:null},tB:{value:null},tD:{value:null},uRes:{value:new T.Vector2()},uOff:{value:new T.Vector2()},uFull:{value:new T.Vector2()},uPx:{value:1},uNear:{value:.1},uFar:{value:40},uT:{value:0},uBoil:{value:0},uBg:{value:0},uBgT:{value:1},uFocus:{value:0},uFlash:{value:0},uMargin:{value:10},uBot:{value:0},uGrey:{value:0},uLine:{value:1.75},uDotK:{value:1},uCen:{value:new T.Vector2()},uPaper:{value:PAPER},uInk:{value:INK},uTone:{value:new T.Color(1,1,1)},uPoly:{value:[0,1,2,3].map(()=>new T.Vector2())},uCut:{value:0},uShake:{value:0}}})
     this.q=mk();this.cutQ=[mk(),mk()];this.cutQ.forEach(m=>m.uniforms.uCut.value=1)
     this.quad=new T.Mesh(new T.PlaneGeometry(2,2),this.q);this.quad.frustumCulled=false;this.qs.add(this.quad)
     this.cuts=[this.target(4,4),this.target(4,4)]

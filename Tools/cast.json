@@ -62,12 +62,7 @@
    ]
   },
   "n7": {
-   "cut": [
-    [
-     0,
-     2.25
-    ]
-   ]
+   "file": ".qa/voices/try/n7y-ChihWei-53.mp3"
   },
   "n8": {
    "cut": [
@@ -84,7 +79,7 @@
   "c0": {
    "cut": [
     [
-     1.0,
+     1,
      2.2
     ]
    ]
@@ -122,7 +117,7 @@
    ]
   },
   "c4b": {
-   "seed": 11
+   "file": ".qa/voices/try/c4b-Hardy-33.mp3"
   },
   "c4e": {
    "cut": [
@@ -143,8 +138,8 @@
   "t8": {
    "cut": [
     [
-     1.0,
-     2.0
+     1,
+     2
     ]
    ]
   },
@@ -232,8 +227,8 @@
   "w3": {
    "cut": [
     [
-     1.0,
-     3.0
+     1,
+     3
     ]
    ]
   },
@@ -274,13 +269,8 @@
    ]
   },
   "c2a": {
-   "say": "水要慢慢加，慢慢加……",
-   "cut": [
-    [
-     0,
-     1.5
-    ]
-   ]
+   "file": ".qa/voices/try/c2a-Hardy-44.mp3",
+   "from": 1.15
   },
   "c2f": {
    "say": "放手！你先放手！",
@@ -325,14 +315,10 @@
    "to": 3.28
   },
   "g4": {
-   "file": ".qa/voices/try/g4-Jane-33.mp3",
-   "from": 2.55,
-   "to": 5.44
+   "file": ".qa/voices/try/g4x-Jane-51.mp3"
   },
   "g5": {
-   "file": ".qa/voices/try/g5-Jane-11.mp3",
-   "from": 1.4,
-   "to": 3.2
+   "file": ".qa/voices/try/g5-Jane-22.mp3"
   },
   "g6": {
    "file": ".qa/voices/try/g6-Jane-33.mp3",
@@ -340,9 +326,8 @@
    "to": 4.4
   },
   "g10": {
-   "file": ".qa/voices/try/g10-Jane-22.mp3",
-   "from": 2.0,
-   "to": 4.16
+   "file": ".qa/voices/try/g10-Jane-11.mp3",
+   "from": 1.99
   },
   "i4": {
    "file": ".qa/voices/try/i4-Jane-11.mp3",
@@ -352,7 +337,7 @@
   "g9": {
    "file": ".qa/voices/try/g9-Jane-22.mp3",
    "from": 1.6,
-   "to": 4.0
+   "to": 4
   },
   "i5": {
    "file": ".qa/voices/try/i5-Hardy-11.mp3",
@@ -370,7 +355,31 @@
    "to": 3.95
   },
   "l3": {
-   "say": "選舉其間，請不要公開搓湯圓，謝謝配合。"
+   "file": ".qa/voices/try/l3x-Neil-51.mp3"
+  },
+  "l1": {
+   "file": ".qa/voices/try/l1x-Neil-53.mp3"
+  },
+  "l2": {
+   "file": ".qa/voices/try/l2x-Neil-51.mp3"
+  },
+  "l4": {
+   "file": ".qa/voices/try/l4x-Neil-54.mp3"
+  },
+  "c2b": {
+   "file": ".qa/voices/try/c2b-Hardy-33.mp3"
+  },
+  "c3a": {
+   "file": ".qa/voices/try/c3a-Hardy-22.mp3"
+  },
+  "c7a": {
+   "file": ".qa/voices/try/c7a-Hardy-11.mp3"
+  },
+  "c8e": {
+   "file": ".qa/voices/try/c8ex-Hardy-51.mp3"
+  },
+  "t4": {
+   "file": ".qa/voices/try/t4x-AnnaC-52.mp3"
   }
  }
 }
