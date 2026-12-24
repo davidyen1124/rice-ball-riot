@@ -62,7 +62,7 @@
    ]
   },
   "n7": {
-   "file": ".qa/voices/try/n7y-ChihWei-53.mp3"
+   "file": ".local/voices/try/n7y-ChihWei-53.mp3"
   },
   "n8": {
    "cut": [
@@ -117,7 +117,7 @@
    ]
   },
   "c4b": {
-   "file": ".qa/voices/try/c4b-Hardy-33.mp3"
+   "file": ".local/voices/try/c4b-Hardy-33.mp3"
   },
   "c4e": {
    "cut": [
@@ -212,7 +212,7 @@
    ]
   },
   "g8": {
-   "file": ".qa/voices/try/g8-Jane-11.mp3",
+   "file": ".local/voices/try/g8-Jane-11.mp3",
    "from": 1.3,
    "to": 3.92
   },
@@ -305,83 +305,83 @@
    ]
   },
   "g1": {
-   "file": ".qa/voices/try/g1-Jane-33.mp3",
+   "file": ".local/voices/try/g1-Jane-33.mp3",
    "from": 2.2,
    "to": 4.2
   },
   "g2": {
-   "file": ".qa/voices/try/g2-Jane-11.mp3",
+   "file": ".local/voices/try/g2-Jane-11.mp3",
    "from": 0.6,
    "to": 4.08
   },
   "g3": {
-   "file": ".qa/voices/try/g3-Jane-11.mp3",
+   "file": ".local/voices/try/g3-Jane-11.mp3",
    "from": 0,
    "to": 3.28
   },
   "g4": {
-   "file": ".qa/voices/try/g4x-Jane-51.mp3"
+   "file": ".local/voices/try/g4x-Jane-51.mp3"
   },
   "g5": {
-   "file": ".qa/voices/try/g5-Jane-22.mp3"
+   "file": ".local/voices/try/g5-Jane-22.mp3"
   },
   "g6": {
-   "file": ".qa/voices/try/g6-Jane-33.mp3",
+   "file": ".local/voices/try/g6-Jane-33.mp3",
    "from": 1.85,
    "to": 4.4
   },
   "g10": {
-   "file": ".qa/voices/try/g10-Jane-11.mp3",
+   "file": ".local/voices/try/g10-Jane-11.mp3",
    "from": 1.99
   },
   "i4": {
-   "file": ".qa/voices/try/i4-Jane-11.mp3",
+   "file": ".local/voices/try/i4-Jane-11.mp3",
    "from": 2.15,
    "to": 4.32
   },
   "g9": {
-   "file": ".qa/voices/try/g9-Jane-22.mp3",
+   "file": ".local/voices/try/g9-Jane-22.mp3",
    "from": 1.6,
    "to": 4
   },
   "i5": {
-   "file": ".qa/voices/try/i5-Hardy-11.mp3",
+   "file": ".local/voices/try/i5-Hardy-11.mp3",
    "from": 0.035,
    "to": 2.25
   },
   "c5d": {
-   "file": ".qa/voices/try/c5d-Hardy-11.mp3",
+   "file": ".local/voices/try/c5d-Hardy-11.mp3",
    "from": 0.595,
    "to": 2.3
   },
   "c8g": {
-   "file": ".qa/voices/try/c8g-Hardy-11.mp3",
+   "file": ".local/voices/try/c8g-Hardy-11.mp3",
    "from": 0.02,
    "to": 3.95
   },
   "l3": {
-   "file": ".qa/voices/try/l3x-Neil-51.mp3"
+   "file": ".local/voices/try/l3x-Neil-51.mp3"
   },
   "l1": {
-   "file": ".qa/voices/try/l1x-Neil-53.mp3"
+   "file": ".local/voices/try/l1x-Neil-53.mp3"
   },
   "l2": {
-   "file": ".qa/voices/try/l2r-Neil-84.mp3"
+   "file": ".local/voices/try/l2r-Neil-84.mp3"
   },
   "l4": {
-   "file": ".qa/voices/try/l4x-Neil-54.mp3"
+   "file": ".local/voices/try/l4x-Neil-54.mp3"
   },
   "c2b": {
-   "file": ".qa/voices/try/c2b-Hardy-33.mp3"
+   "file": ".local/voices/try/c2b-Hardy-33.mp3"
   },
   "c7a": {
-   "file": ".qa/voices/try/c7a-Hardy-11.mp3"
+   "file": ".local/voices/try/c7a-Hardy-11.mp3"
   },
   "c8e": {
-   "file": ".qa/voices/try/c8ex-Hardy-51.mp3"
+   "file": ".local/voices/try/c8ex-Hardy-51.mp3"
   },
   "t4": {
-   "file": ".qa/voices/try/t4x-AnnaC-52.mp3"
+   "file": ".local/voices/try/t4x-AnnaC-52.mp3"
   }
  }
 }

@@ -23,4 +23,6 @@ Vite + TypeScript + three.js, no framework. Dev 5320, preview 5321.
 **Link picture and icons:** `node Tools/cover.mjs`, from the page itself.
 **Looking:** `node Tools/play.mjs <chapter> 402x712@2` plays a chapter and saves the pictures; `node Tools/look.mjs` poses the stage.
 
-**Hosting:** Cloudflare Pages, project `rice-ball-riot`. `public/_headers` keeps it out of search engines; remove that line, the robots meta tag and `robots.txt` to go public.
+**Hosting:** Cloudflare Pages, project `riceballriot`, connected to this repository. Every push to `main` runs `npm run check && npm run build` there and publishes `dist/`; if either fails, the last good version stays up. `.node-version` picks the Node version. `public/_headers` keeps the site out of search engines; remove that line, the robots meta tag and `robots.txt` to be found.
+
+**Not in the repository** (`.gitignore`): the voice takes and music drafts (`.local/`), the full typeface (`art/fonts/goround.ttf`, [Chiron GoRound TC](https://github.com/chiron-fonts/chiron-go-round-tc)) and the Python for `Tools/fonts.sh` (`.venv/` with fontTools and brotli). You only need them to change words, voices or music.

@@ -1,4 +1,4 @@
-// ElevenLabs eleven_v4, Taiwan Mandarin. Paid requests happen only here; every take is cached in .qa/voices/takes.
+// ElevenLabs eleven_v4, Taiwan Mandarin. Paid requests happen only here; every take is cached in .local/voices/takes.
 //   node Tools/voices.mjs audition            chef candidates, two lines each
 //   node Tools/voices.mjs record [id …]       every line of the script (or some)
 //   node Tools/voices.mjs mix                 trim, character treatment, level → public/audio/v/<id>.m4a + src/voice.json
@@ -9,7 +9,7 @@ import {promisify} from 'node:util'
 const sh=promisify(execFile)
 import {createHash} from 'node:crypto'
 import {SCRIPT} from './lines.mjs'
-const QA='.qa/voices', TAKES=QA+'/takes'; mkdirSync(TAKES,{recursive:true})
+const QA='.local/voices', TAKES=QA+'/takes'; mkdirSync(TAKES,{recursive:true})
 const V={Sarah:'EXAVITQu4vr4xnSDxMaL',George:'JBFqnCBsd6RMkjVDRZzb',Laura:'FGY2WhTYpPnrIDTdsKH5',Charlie:'IKne3meq5aSn9XLyUdCD',
  Matilda:'XrExE9yKIg1WjnnlVkGX',Bill:'pqHfZKP75CvOlQylNhV4',Jessica:'cgSgspJ2msm6clMCkdW9',Liam:'TX3LPaxmHKxFdv7VOQHJ',Lily:'pFZP5JQG7iQjIQuC4Bku',
  Eric:'cjVigY5qzO86Huf0OWal',Will:'bIHbv24MWmeRgasZH58o',Bella:'hpp4J3VqNfWAUOO0d1Us',Brian:'nPczCjzI2devNBz1zQrb',Callum:'N2lVS1w4EtoT3dr4eOWO',

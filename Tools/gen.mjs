@@ -1,5 +1,5 @@
 // Makes the art with Codex CLI's built-in image_gen tool (the imagegen skill), one `codex exec` per image.
-// Copied from MomoDanceArcade Tools/gen.mjs (from Zoomies). An entry's `refs` are attached to the run with -i;
+// An entry's `refs` are attached to the run with -i;
 // an entry with `edit: true` edits its first ref instead of drawing a new picture.
 //
 // usage: node Tools/gen.mjs [--force] [-j 4] [name ...]   (default: every entry in art/manifest.mjs)
@@ -31,7 +31,7 @@ const names = argv.filter((a, i) => !a.startsWith('-') && !['-j', '--note'].incl
 const picked = ASSETS.filter((a) => (names.length ? names.some((n) => (n.endsWith('*') ? a.name.startsWith(n.slice(0, -1)) : n === a.name)) : true))
 const raw = (name) => path.join(RAW, name + '.png')
 const has = (name) => fs.existsSync(raw(name))
-// a ref with a slash is a project file (e.g. refs/momo-back.jpg); otherwise another generated picture
+// a ref with a slash is a project file (e.g. refs/back.jpg); otherwise another generated picture
 const refPath = (ref) => (ref.includes('/') ? path.join(ROOT, ref) : raw(ref))
 const hasRef = (ref) => fs.existsSync(refPath(ref))
 

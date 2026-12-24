@@ -1,14 +1,13 @@
 node_modules/
 dist/
-.qa/
 .wrangler/
 .env*
-art/rejects/
-art/pitch/
-research/
-*.blend1
 .DS_Store
 
+# local tools and leftovers: test pictures, voice takes, the full font, the font tools' Python
+.qa/
+.local/
 .venv/
 art/fonts/
 art/logs/
+art/rejects/

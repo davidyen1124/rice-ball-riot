@@ -1,7 +1,7 @@
 // Many people shouting 「湯圓大暴走！」 together: library-voice takes, trimmed, stretched to one length, spread left to right, in a small hall.
-//   node Tools/voices.mjs try .qa/voices/crowd.json && node Tools/crowd.mjs
+//   node Tools/voices.mjs try .local/voices/crowd.json && node Tools/crowd.mjs
 import {execFile} from 'node:child_process';import {promisify} from 'node:util';import {mkdirSync,statSync} from 'node:fs'
-const sh=promisify(execFile),T='.qa/voices/try/crowd-',W='.qa/voices/crowd';mkdirSync(W,{recursive:true})
+const sh=promisify(execFile),T='.local/voices/try/crowd-',W='.local/voices/crowd';mkdirSync(W,{recursive:true})
 const take=['KuoYu-11','KuoYu-22','TwAdam-11','Neil-11','Neil-22','Junnan-11','Junnan-22','ChihWei-11','ChihWei-22','Yu-11','Yu-22','Roy-11','Roy-22','Ling-11','Ling-22','Jane-11','Jane-22','Tiffy-22','TingTing-11','Yui-11','Yui-22']
 // front row plain, then the same people further back at other pitches: 30-odd throats, two of them very small and round
 const row=[...take.map((t,i)=>({t,p:1,g:i%7===0?0:-3})),...take.filter((_,i)=>i%2===0).map((t,i)=>({t,p:[.9,1.08,.94,1.13][i%4],g:-7})),{t:'Yui-11',p:1.45,g:-5},{t:'Tiffy-22',p:1.5,g:-7},
