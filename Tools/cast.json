@@ -269,8 +269,13 @@
    ]
   },
   "c2a": {
-   "file": ".qa/voices/try/c2a-Hardy-44.mp3",
-   "from": 1.15
+   "say": "水要慢慢加，慢慢加……",
+   "cut": [
+    [
+     0,
+     1.5
+    ]
+   ]
   },
   "c2f": {
    "say": "放手！你先放手！",
@@ -361,16 +366,13 @@
    "file": ".qa/voices/try/l1x-Neil-53.mp3"
   },
   "l2": {
-   "file": ".qa/voices/try/l2x-Neil-51.mp3"
+   "file": ".qa/voices/try/l2r-Neil-84.mp3"
   },
   "l4": {
    "file": ".qa/voices/try/l4x-Neil-54.mp3"
   },
   "c2b": {
    "file": ".qa/voices/try/c2b-Hardy-33.mp3"
-  },
-  "c3a": {
-   "file": ".qa/voices/try/c3a-Hardy-22.mp3"
   },
   "c7a": {
    "file": ".qa/voices/try/c7a-Hardy-11.mp3"

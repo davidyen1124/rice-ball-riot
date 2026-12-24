@@ -8,7 +8,7 @@ type Bal={el:HTMLElement,box:HTMLElement,path:SVGPathElement,at:()=>P&{r?:number
 const loop=(p:number[][])=>{const n=p.length;let d=`M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return d+'Z'}
 const h1=(x:number)=>{const s=Math.sin(x*127.1)*43758.5453;return s-Math.floor(s)}
 // where a long phrase may turn into the next column without cutting a word in half
-const WORDS=/痱子粉|圍標|湯圓|阿圓師|耳垂|糯米粉|帽子|拖鞋|五分鐘|辦公室|敬老金|香菜|粉紅色|飛碟|一樣|年輕|鍋底|藍白拖|肚子|阿公|內褲|公開|配合|水溝|地震|洗車|標準|答案|報警|鄰居|一百|人家|以為|妳怎麼|怎麼|黑糖|薑湯|本來|就是|今天|開始|發光|放進去|不是|冬至|快樂|大家|一顆|一歲|就長|會發光|一滴|怎麼會/g
+const WORDS=/色素|紅紅的|不是血|痱子粉|圍標|湯圓|阿圓師|耳垂|糯米粉|帽子|拖鞋|五分鐘|辦公室|敬老金|香菜|粉紅色|飛碟|一樣|年輕|鍋底|藍白拖|肚子|阿公|內褲|公開|配合|水溝|地震|洗車|標準|答案|報警|鄰居|一百|人家|以為|妳怎麼|怎麼|黑糖|薑湯|本來|就是|今天|開始|發光|放進去|不是|冬至|快樂|大家|一顆|一歲|就長|會發光|一滴|怎麼會/g
 const fit=(s:string,n:number)=>{const bad=new Set<number>();for(const m of s.matchAll(WORDS))for(let i=1;i<m[0].length;i++)bad.add(m.index!+i);for(const d of [0,1,-1,2,-2])if(!bad.has(n+d)&&n+d>1&&n+d<s.length)return n+d;return n}
 export class UI{
   W=1;H=1;short=false;por=false;list:Bal[]=[];avoid:()=>{x:number,y:number,w:number,h:number,k?:number}[]=()=>[];safe={t:0,b:0,l:0,r:0};go=$<HTMLButtonElement>('#go');chips=$('#chips');held=false;onPress:()=>void=()=>{};onRelease:()=>void=()=>{};chapter=0

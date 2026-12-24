@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {mat} from './ink'
+import {MarchingCubes} from 'three/addons/objects/MarchingCubes.js'
+import {mat,newId} from './ink'
 import {C,V,Spr,clamp,mix,prep,rnd,ss,sphere} from './kit'
 import glyphs from './glyphs.json'
 const M=new T.Matrix4(),Q=new T.Quaternion(),S=V(),P=V(),UP=V(0,1,0)
@@ -8,11 +9,20 @@ export class Puffs{m:T.InstancedMesh;a:any[]=[];mat:any;constructor(scene:T.Scen
   add(p:T.Vector3,v:T.Vector3,r:number,life:number,drag=2.2){if(this.a.length>=this.n)this.a.shift();this.a.push({p:p.clone(),v:v.clone(),r,life,t:0,drag,s:rnd(.8,1.2)})}
   burst(p:T.Vector3,n:number,sp:number,r:number,life:number,up=.5){for(let i=0;i<n;i++){const a=rnd(6.283),u=rnd(-.3,1);this.add(P.set(p.x+rnd(-.06,.06),p.y+rnd(0,.05),p.z+rnd(-.06,.06)),S.set(Math.cos(a)*sp*rnd(.3,1),u*sp*up+sp*.15,Math.sin(a)*sp*rnd(.3,1)),r*rnd(.6,1.25),life*rnd(.6,1.3))}}
   step(dt:number){let k=0;this.a=this.a.filter(q=>(q.t+=dt)<q.life);for(const q of this.a){q.v.multiplyScalar(Math.exp(-q.drag*dt));q.v.y+=(.18-this.g)*dt;q.p.addScaledVector(q.v,dt);const t=q.t/q.life,s=q.r*ss(0,.12,t)*(1-ss(.55,1,t))*(1+t*.5)+1e-4;M.makeScale(s,s*q.s,s);M.setPosition(q.p);this.m.setMatrixAt(k++,M)}this.m.count=k;this.m.instanceMatrix.needsUpdate=true}}
-// ---- droplets, crumbs, beans: coloured, ballistic, stretched along their flight
-export class Drops{m:T.InstancedMesh;a:any[]=[];col:T.InstancedBufferAttribute;constructor(scene:T.Scene,public n:number,public floor=.0){this.col=new T.InstancedBufferAttribute(new Float32Array(n*4),4);const g=sphere(1,10,7);g.setAttribute('aCol',this.col);this.m=new T.InstancedMesh(g,mat({vc:true,env:.75,ids:23,flourK:0}),n);this.m.frustumCulled=false;this.m.count=0;scene.add(this.m)}
+// ---- droplets, crumbs, beans: coloured, ballistic, stretched along their flight.
+export class Drops{m:T.InstancedMesh;a:any[]=[];col:T.InstancedBufferAttribute;constructor(scene:T.Scene,public n:number){this.col=new T.InstancedBufferAttribute(new Float32Array(n*4),4);const g=sphere(1,10,7);g.setAttribute('aCol',this.col);this.m=new T.InstancedMesh(g,mat({vc:true,env:.75,ids:23,flourK:0}),n);this.m.frustumCulled=false;this.m.count=0;scene.add(this.m)}
   add(p:T.Vector3,v:T.Vector3,r:number,life:number,col:string,g=5.5,stretch=.09){if(this.a.length>=this.n)this.a.shift();this.a.push({p:p.clone(),v:v.clone(),r,life,t:0,c:new T.Color(col),g,stretch})}
   splash(p:T.Vector3,n:number,sp:number,r:number,col:string,life=.9){for(let i=0;i<n;i++){const a=rnd(6.283),s=sp*rnd(.3,1);this.add(P.copy(p),S.set(Math.cos(a)*s*.6,sp*rnd(.5,1.25),Math.sin(a)*s*.6),r*rnd(.5,1.4),life*rnd(.7,1.2),col)}}
   step(dt:number){let k=0;this.a=this.a.filter(q=>(q.t+=dt)<q.life);for(const q of this.a){q.v.y-=q.g*dt;q.p.addScaledVector(q.v,dt);const l=q.v.length(),s=q.r*(1-ss(.8,1,q.t/q.life))+1e-4;if(l>.01)Q.setFromUnitVectors(UP,P.copy(q.v).divideScalar(l));M.compose(q.p,Q,S.set(s,s*(1+l*q.stretch*3),s));this.m.setMatrixAt(k,M);this.col.setXYZW(k,q.c.r,q.c.g,q.c.b,1);k++}this.m.count=k;this.m.instanceMatrix.needsUpdate=true;this.col.needsUpdate=true}}
+// ---- a splash of liquid: balls that melt into one surface where they touch, so fingers stretch and neck; what breaks off flies on as a round drop
+export class Splash{m:MarchingCubes;a:{p:T.Vector3,v:T.Vector3,r:number,t:number,life:number}[]=[];constructor(scene:T.Scene,public col:string,public drops:Drops,private half=.95){this.m=new MarchingCubes(60,mat({col,env:.9,id:newId(),flourK:0}),false,false,30000);this.m.scale.setScalar(half);this.m.frustumCulled=false;this.m.visible=false;scene.add(this.m)}
+  // the box that is watched: a small one shows fine threads, a big one a big splash
+  frame(p:T.Vector3,half:number){this.half=half;this.m.scale.setScalar(half);this.m.position.set(p.x,p.y+half*.72,p.z)}
+  add(p:T.Vector3,v:T.Vector3,r:number,life:number){this.a.push({p,v,r,t:0,life})}
+  // one finger: a row of balls that leave together at falling speeds, the fastest one with a fat tip
+  finger(p:T.Vector3,v:T.Vector3,r:number,n:number,life:number){for(let j=0;j<n;j++){const k=(j+1)/n;this.add(p.clone(),V(v.x*k,v.y*(.25+.75*k),v.z*k),r*(k===1?1.05:1.15-.55*k),life*(.55+.45*k)*rnd(.9,1.1))}}
+  step(dt:number){this.a=this.a.filter(q=>(q.t+=dt)<q.life);const m=this.m;m.visible=this.a.length>0;if(!m.visible)return;m.reset();const s=this.half*2;for(const q of this.a){q.v.y-=6*dt;q.p.addScaledVector(q.v,dt);const x=(q.p.x-m.position.x)/s+.5,y=(q.p.y-m.position.y)/s+.5,z=(q.p.z-m.position.z)/s+.5;const alone=q.t>.1&&!this.a.some(o=>o!==q&&o.p.distanceToSquared(q.p)<(o.r+q.r)*(o.r+q.r)*1.5);if(alone||Math.min(x,y,z)<.06||Math.max(x,y,z)>.94){this.drops.add(q.p,q.v,q.r,q.life-q.t+.15,this.col,6,.03);q.t=9;continue}const r=q.r*(1-ss(.72,1,q.t/q.life))/s;m.addBall(x,y,z,r*r*92,12)}m.update()}
+  clear(){this.a=[];this.m.visible=false}}
 // ---- the sound effects themselves: extruded brush-fat characters that slam into the scene, hang, then fall over
 const gc:Record<string,T.BufferGeometry>={}
 export function glyph(ch:string){if(gc[ch])return gc[ch];const r=(glyphs as any)[ch] as number[];const sp=new T.ShapePath();let i=0;while(i<r.length){const k=r[i++];if(k===0)sp.moveTo(r[i++],r[i++]);else if(k===1)sp.lineTo(r[i++],r[i++]);else if(k===2)sp.quadraticCurveTo(r[i++],r[i++],r[i++],r[i++]);else sp.bezierCurveTo(r[i++],r[i++],r[i++],r[i++],r[i++],r[i++])}

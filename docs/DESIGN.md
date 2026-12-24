@@ -9,7 +9,7 @@
 | 1 糯米粉三百克 | 300 g glutinous rice flour | hold to pour, then one more gram | the sack gives 30 kg |
 | 2 像耳垂一樣軟 | 240 cc warm water, knead to earlobe-soft | pour, pull, peel, let go, knead | dough on his face, then he flies on it |
 | 3 一滴就好 | one drop of red | squeeze | the cap falls off; the whole kitchen is pink |
-| 4 我最會搓湯圓 | roll, 2 cm each | rub fast | eight arms, 128 balls |
+| 4 我最會搓湯圓 | roll, 2 cm each | rub fast | twelve extra hands, each rolls and throws its own 湯圓, 128 balls |
 | 5 湯圓大逃亡 | water is boiling | throw slippers | they run; ten throws for ten, Grandma gets the other 118 with one |
 | 6 全部泡湯 | boil, push gently, cold water when it foams | drop, stir, pour | the pot takes off |
 | 7 甜鹹大戰 | ginger syrup and toppings | pick any of eight | sweet against salty |

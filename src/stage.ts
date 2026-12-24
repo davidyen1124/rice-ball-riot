@@ -4,12 +4,12 @@ import {Press,G,newId,mat} from './ink'
 import {V,Spr,Spr3,clamp,mix,expk,loadBin,loadImg,rnd,C,sphere,mesh,torus,prep,lathe,group} from './kit'
 import {buildKitchen,TY,POT} from './kitchen'
 import {Actor,Ghost,type Grip} from './rig'
-import {Puffs,Drops,Letters,Dough,Stream} from './fx'
+import {Puffs,Drops,Splash,Letters,Dough,Stream} from './fx'
 import {Balls} from './balls'
 import {buildProps} from './props'
 export type Shot={x?:number,y?:number,z?:number,w?:number,h?:number,yaw?:number,pitch?:number,roll?:number,fov?:number}
 export class Stage{
-  scene=new T.Scene();cam=new T.PerspectiveCamera(32,1,.1,40);press:Press;K:any;X!:ReturnType<typeof buildProps>;chef!:Actor;gran!:Actor;puffs!:Puffs;steam!:Puffs;drops!:Drops;letters!:Letters;dough!:Dough;doughB!:Dough;water!:Stream;red!:Stream;balls!:Balls
+  scene=new T.Scene();cam=new T.PerspectiveCamera(32,1,.1,40);press:Press;K:any;X!:ReturnType<typeof buildProps>;chef!:Actor;gran!:Actor;puffs!:Puffs;steam!:Puffs;dye!:Splash;drops!:Drops;letters!:Letters;dough!:Dough;doughB!:Dough;water!:Stream;red!:Stream;balls!:Balls
   t=0;fx:any={uBg:0,uBgT:1,uFocus:0,uFlash:0,uGrey:0,uMargin:10,uBot:0,uCen:new T.Vector2(),uTone:new T.Color(1,1,1)};bgTo=0;focusTo=0;W=1;H=1;safe={t:0,b:0,l:0,r:0}
   c={p:new Spr3(V(0,1.1,.2),60,.85),d:new Spr(4,60,.85),yaw:new Spr(0,60,.85),pit:new Spr(.12,60,.85),roll:new Spr(0,60,.8),punch:new Spr(0,190,.42)};shot:Shot={};shake=0;fov=32;sway=1
   cuts:any[]=[];who:any={};grips!:Record<string,Grip>;held=new Map<Grip,Actor>();mob:boolean;cen=V(0,1.2,.2)
@@ -22,7 +22,7 @@ export class Stage{
     this.chef=new Actor(ch,{face:cf[0],torso:tx.torso,cloth:kit.cloth},2);CF.forEach((f,i)=>this.chef.faces[f]=cf[i]);this.chef.face('talk','smug')
     this.gran=new Actor(gr,{face:gf[0],blouse:tx.blouse},1);GF.forEach((f,i)=>this.gran.faces[f]=gf[i]);this.gran.face('talk','flat')
     this.scene.add(this.chef.obj,this.gran.obj);this.gran.pos.set(-1.72,0,-.12);this.gran.rot=.5
-    const s=this.scene;this.puffs=new Puffs(s,this.mob?90:130,'#FFFDF6');this.steam=new Puffs(s,40,'#FFFFFF',-1.1);this.drops=new Drops(s,170);this.letters=new Letters(s,this.cam);this.dough=new Dough(s);this.doughB=new Dough(s);this.water=new Stream(s,'#8FD3DE');this.red=new Stream(s,'#D4202A');this.balls=new Balls(s,tx.balls,this.mob?56:76);this.balls.solids=[{o:kit.steamer,r:.18,h:.22},...kit.bottles.map((o:any)=>({o,r:.038,h:.24})),{o:kit.pot,r:.32,h:.32},{o:kit.rice,r:.165,h:.11},{o:kit.bowl,r:.27,h:.17},{o:kit.tray,r:.46,h:.04}];this.X=buildProps(s)
+    const s=this.scene;this.puffs=new Puffs(s,this.mob?90:130,'#FFFDF6');this.steam=new Puffs(s,40,'#FFFFFF',-1.1);this.drops=new Drops(s,170);this.dye=new Splash(s,'#D4202A',this.drops);this.letters=new Letters(s,this.cam);this.dough=new Dough(s);this.doughB=new Dough(s);this.water=new Stream(s,'#8FD3DE');this.red=new Stream(s,'#D4202A');this.balls=new Balls(s,tx.balls,this.mob?72:88);this.balls.solids=[{o:kit.steamer,r:.18,h:.22},...kit.bottles.map((o:any)=>({o,r:.038,h:.24})),{o:kit.pot,r:.32,h:.32},{o:kit.rice,r:.165,h:.11},{o:kit.bowl,r:.27,h:.17},{o:kit.tray,r:.46,h:.04}];this.X=buildProps(s)
     // extras worn or held by the cook
     const o=(m:T.Object3D)=>{m.visible=false;m.matrixAutoUpdate=false;m.traverse(x=>x.layers.set(2));s.add(m);return m}
 const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,flourK:0,...(i?{}:{id:this.dough.u.uId.value})})))
@@ -35,8 +35,9 @@ const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,f
       dye:g(K.dye,'R',[0,.040,0],[0,-1,0],[1,0,0],.051,{e:.104,k:.44}),sackL:g(K.sack,'L',[.186,-.02,.05],[0,1,0],[-1,0,0],0,{e:.085,k:.55}),sackR:g(K.sack,'R',[-.168,-.150,.05],[-.25,1,0],[1,.25,0],0,{e:.085,k:.55}),
       slip:g(this.who.slip,'R',[0,.014,-.100],[0,0,1],[-1,0,0],.064,{e:.122,k:.5}),slipG:g(this.who.slipG,'R',[0,.014,-.100],[0,0,1],[-1,0,0],.064,{e:.122,k:.5})}
     for(const o of [this.who.slip,this.who.slipG]){o.matrixAutoUpdate=true;o.scale.setScalar(1.55)}
-    const fan=(k:number,g:number)=>(t:number)=>{const a=.35+k*.52,r=.60+.04*Math.sin(t*3+k);return{p:V(g*Math.cos(a)*r,1.02+Math.sin(a)*r*1.05,.02-k*.05),f:V(g*Math.cos(a)*.9,Math.sin(a),.1).normalize(),n:V(0,.1,1).normalize()}}
-    for(let k=0;k<4;k++)for(const g of ['L','R'] as const)this.chef.ghosts.push(new Ghost(this.chef,g,fan(k,g==='L'?1:-1),newId()))
+    // a fan of twelve open hands around him, clear of his head and hat, each palm turned up and to the front with room for a 湯圓
+    const fan=(k:number,g:number)=>(t:number)=>{const a=-.24+k*.25,r=.77+.02*Math.sin(t*3+k),q=t*15+k*1.7;return{p:V(g*Math.cos(a)*r+Math.cos(q)*.014,1.06+Math.sin(a)*r+Math.sin(q)*.014,.06-k*.04),f:V(g*Math.cos(a),Math.sin(a),.15).normalize(),n:V(0,.15+.6*Math.cos(a),1).normalize()}}
+    for(let k=0;k<6;k++)for(const g of ['L','R'] as const)this.chef.ghosts.push(new Ghost(this.chef,g,fan(k,g==='L'?1:-1),newId()))
     this.chef.obj.traverse(x=>x.layers.set(2));kit.speaker.traverse((x:any)=>x.layers.set(4));kit.grandpa.traverse((x:any)=>x.layers.set(5))
     prog(1)}
   // framing: a box w × h metres round (x,y,z) must fit inside the part of the window the interface leaves free
@@ -66,13 +67,14 @@ const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,f
         // a second panel goes under his chin
         if(c.slot){const q=this.project(this.chef.bonePos('head',V(0,-.03,.2)));c.y0??=clamp(q.y+6,y0,Math.max(y0,H-this.safe.b-h+20));y0=c.y0}
         x=R?W-m-w:m;y=H-h-y0}
-      else{h=Math.min((H-this.safe.t-m)*.62,W*(W<700?.26:.34));w=h*.92;
+      else{h=Math.min((H-this.safe.t-m)*.62,W*(W<700?.26:.34));if(c.who==='speaker'&&H>480)h=Math.min(h,Math.max(h*.6,H-this.safe.t-this.safe.b-215)); // his notice goes under the panel
+        w=h*.92;
         // beside him, not over his cheek
         if(!R&&!c.out){const q=this.project(this.chef.bonePos('head',V(-.24,.19,.12))),v=!this.chef.fly&&q.x>0&&q.x-m<w?Math.max(84,q.x-m):w;c.lim=c.lim===undefined?v:mix(c.lim,v,.12)}if(!R&&c.lim<w){w=c.lim;h=w/.92}x=R?W-m-w:m;y=H-this.safe.t-h+(this.safe.t>60?10:14)-(c.slot&&this.cuts[0].side===c.side?h*.3:0)}
       const dx=(1-k)*(w+m+30)*(R?1:-1),s=w*.10;c.box={x:x+dx,fx:x,sy:H-y-h,w,h}
       c.poly=[[x+dx+(R?s:0),y+(R?0:h*.03)],[x+dx+w-(R?0:s),y+(R?h*.03:0)],[x+dx+w,y+h-(R?0:h*.05)],[x+dx,y+h-(R?h*.05:0)]]
       const j=Math.sin(c.t*41)*.004*(c.jit||0);const f=V();if(c.who==='gran'||c.who==='chef'){const a=c.who==='gran'?this.gran:this.chef;a.bonePos('head',V(0,c.who==='gran'?.16:.18,0),f);const yaw=a.rot+(c.yaw??(R?-.35:.35)),d=(c.d??1.55)*(1-.04*Math.min(c.t,2));c.cam.position.set(f.x+Math.sin(yaw)*d+j,f.y+.02,f.z+Math.cos(yaw)*d);c.cam.lookAt(f.x+j,f.y,f.z)}
-      else if(c.who==='speaker'){this.K.speaker.getWorldPosition(f);c.cam.position.set(f.x+.55,f.y-.12,f.z+1.15);c.cam.lookAt(f.x+.03+j*3,f.y+j,f.z)}
+      else if(c.who==='speaker'){this.K.speaker.getWorldPosition(f);c.cam.position.set(f.x+1.15,f.y-.10,f.z+.55);c.cam.lookAt(f.x+.02+j*3,f.y+j,f.z+.02)}
       else{this.K.grandpa.getWorldPosition(f);c.cam.position.set(f.x+.04,f.y,f.z+1.0);c.cam.lookAt(f.x,f.y,f.z)}
       c.cam.updateMatrixWorld()})}
   step(dt:number,raw:number,mouths:Record<string,number>){
@@ -80,7 +82,7 @@ const mk=group(...mask.pieces.map((q:any,i:number)=>mesh(q.geo,{vc:true,env:.9,f
     this.chef.mouth=mouths.C||0;this.gran.mouth=mouths.G||0;this.chef.update(dt);this.gran.update(dt)
     const sp=mouths.L||0;K.speaker.scale.setScalar(1+sp*.16);K.speaker.rotation.z=sp?Math.sin(this.t*50)*.03*sp:0
     for(const [g,a] of this.held)if(g.o.visible)a.carry(g)
-    if(K.ladleW.visible)this.scoop();this.wear();this.dough.step(dt);this.doughB.step(dt);this.balls.step(dt,this.t);this.puffs.step(dt);this.steam.step(dt);this.drops.step(dt);this.letters.step(dt)
+    if(K.ladleW.visible)this.scoop();this.wear();this.dough.step(dt);this.doughB.step(dt);this.balls.step(dt,this.t);this.puffs.step(dt);this.steam.step(dt);this.dye.step(dt);this.drops.step(dt);this.letters.step(dt)
     // camera
     const c=this.c;c.p.step(raw);for(const k of ['d','yaw','pit','roll','punch'] as const)(c[k] as Spr).step(raw);this.shake=Math.max(0,this.shake-raw*1.9);const q=this.shake*this.shake*.05,t=this.t
     const yaw=c.yaw.x+Math.sin(t*.37)*.022*this.sway,pit=c.pit.x+Math.sin(t*.29+1)*.012*this.sway,d=c.d.x*(1-clamp(c.punch.x,-.4,.5));const cam=this.cam

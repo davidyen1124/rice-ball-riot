@@ -4,7 +4,7 @@ import {C,V,clamp,mix,pick,prep,rbox,rnd,sphere} from './kit'
 import {TY,POT} from './kitchen'
 const M=new T.Matrix4(),Q=new T.Quaternion(),S=V(),P=V(),D=V(),R2=new T.Quaternion(),E=new T.Euler()
 export const FACE={happy:0,open:1,scream:2,bliss:3,dizzy:4,flat:5,smug:6,squint:7,oh:8,laugh:9,cry:10,hmm:11}
-export type Ball={i:number,p:T.Vector3,v:T.Vector3,r:number,c:number,f:number,q:T.Quaternion,yaw:number,mode:string,t:number,s:number,sv:number,run:number,home:T.Vector3,flash:number,on:boolean,grow:number,a?:T.Vector3,b?:T.Vector3,T?:number,h?:number,land?:(b:Ball)=>void,hop?:number,float?:number,ang?:number,rad?:number,towel?:boolean,sink?:number,hide?:string}
+export type Ball={i:number,p:T.Vector3,v:T.Vector3,r:number,c:number,f:number,q:T.Quaternion,yaw:number,mode:string,t:number,s:number,sv:number,run:number,home:T.Vector3,flash:number,on:boolean,grow:number,a?:T.Vector3,b?:T.Vector3,T?:number,h?:number,land?:(b:Ball)=>void,hop?:number,float?:number,ang?:number,rad?:number,towel?:boolean,sink?:number,at?:(b:Ball)=>void}
 export class Balls{m:T.InstancedMesh;legs:T.InstancedMesh;tow:T.InstancedMesh;st:T.InstancedBufferAttribute;a:Ball[]=[];N:number;face=V(0,0,1);tableOn=true;rail=false;bowl:{p:T.Vector3,r:number,y:number,c?:number}|null=null;pot=POT;solids:{o:T.Object3D,r:number,h:number}[]=[];onHit:(b:Ball,v:number)=>void=()=>{}
   constructor(scene:T.Scene,faces:T.Texture,N:number){this.N=N;const g=sphere(1,30,22);this.st=new T.InstancedBufferAttribute(new Float32Array(N*4),4);g.setAttribute('aBall',this.st);this.m=new T.InstancedMesh(g,mat({ball:true,faces,env:1,ids:47,id:newId(48),flourK:.2}),N);this.m.frustumCulled=false;this.m.userData.poke='ball';scene.add(this.m)
     this.legs=new T.InstancedMesh(rbox(.018,.06,.026,.008),mat({col:C.ink,env:1}),N*2);this.legs.frustumCulled=false;scene.add(this.legs)
@@ -17,7 +17,7 @@ export class Balls{m:T.InstancedMesh;legs:T.InstancedMesh;tow:T.InstancedMesh;st
   step(dt:number,time:number){const g=6.5
     for(const b of [...this.a]){b.t+=dt;b.grow=Math.min(1,b.grow+dt*6);b.flash=Math.max(0,b.flash-dt*5);b.sv+=(-420*(b.s-1)-14*b.sv)*dt;b.s=clamp(b.s+b.sv*dt,.45,1.6);b.run=mix(b.run,b.mode==='run'?1:0,1-Math.exp(-10*dt))
       if(b.mode==='arc'){const t=clamp(b.t/b.T!);b.p.lerpVectors(b.a!,b.b!,t);b.p.y+=Math.sin(t*Math.PI)*b.h!;b.q.multiply(R2.setFromEuler(E.set(dt*9,dt*4,0)));if(t>=1){b.mode='free';b.v.set(0,-1,0);const l=b.land;b.land=undefined;l?.(b)}continue}
-      if(b.mode==='held')continue
+      if(b.mode==='held'){b.at?.(b);continue}
       if(b.mode==='bath'){b.ang!+=dt*(.12+(b.hop||0));b.p.x=this.pot.x+Math.cos(b.ang!)*b.rad!;b.p.z=this.pot.z+Math.sin(b.ang!)*b.rad!;b.p.y=mix(b.p.y,this.pot.y+b.float!+Math.sin(time*2.4+b.i)*.008,1-Math.exp(-(b.sink??4)*dt));continue}
       b.v.y-=g*dt
       if(b.mode==='run'){D.subVectors(b.home,b.p);D.y=0;const d=D.length();if(d<.12||b.hop!<=0&&d>9){b.home.set(rnd(this.bowl?-.25:-.8,.9),0,rnd(.48,1.0))}D.normalize();const sp=1.15;b.v.x=mix(b.v.x,D.x*sp,1-Math.exp(-6*dt));b.v.z=mix(b.v.z,D.z*sp,1-Math.exp(-6*dt));b.yaw=Math.atan2(b.v.x,b.v.z)}

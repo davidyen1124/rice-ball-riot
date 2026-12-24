@@ -14,7 +14,7 @@ export class Actor{
   hand={L:{o:V(.75,-.55,-.5),p:new Spr3(V(.3,.8,.3),190,.62),f:V(0,-1,0),n:V(-1,0,0),c:.3,i:.3,t:.2,w:V(),lk:0},R:{o:V(-.75,-.55,-.5),p:new Spr3(V(-.3,.8,.3),190,.62),f:V(0,-1,0),n:V(1,0,0),c:.3,i:.3,t:.2,w:V(),lk:0}} as any
   b={lean:new Spr(0,120,.6),twist:new Spr(0,120,.6),roll:new Spr(0,120,.6),y:new Spr(0,170,.5),hx:new Spr(0,150,.55),hy:new Spr(0,150,.55),hz:new Spr(0,150,.5)} as Record<string,Spr>
   pose:(t:number,a:Actor)=>Pose=()=>({});pt=0;t=Math.random()*9;headW=V();headV=V();hat=[new Spr(0,120,.25),new Spr(0,120,.25)];skirt=new Spr(0,80,.3);faces:Record<string,T.Texture>={};shut='';open='';mouth=0;mouthT=0;isOpen=false;headScale=new Spr(1,300,.35);handScale=1;age=0
-  fly=0;feet=[V(),V()];rate=1;look:T.Vector3|null=null;ghosts:Ghost[]=[];hatOff=0;ball=.035
+  fly=0;feet=[V(),V()];rate=1;look:T.Vector3|null=null;ghosts:Ghost[]=[];fan=false;hatOff=0;ball=.035
   constructor(public h:any,tex:any,layer=0){
     h.bones.forEach(([n,p,r]:any,i:number)=>{this.id[n]=i;this.par.push(p);this.rest.push(V(...(r as [number,number,number])));this.q.push(new T.Quaternion());this.lp.push(V());this.lq.push(new T.Quaternion());this.ls.push(V(1,1,1));const b=new T.Bone();b.matrixAutoUpdate=false;this.bones.push(b)})
     const inv=this.rest.map(r=>new T.Matrix4().makeTranslation(-r.x,-r.y,-r.z));this.sk=new T.Skeleton(this.bones,inv)
@@ -90,13 +90,14 @@ export class Actor{
   }
 }
 // extra arms for the thousand-hand technique: the same arm meshes on their own little skeletons
-export class Ghost{lp:T.Vector3[];lq:T.Quaternion[];ls:T.Vector3[];bones:T.Bone[]=[];sk:T.Skeleton;m:T.SkinnedMesh;p=new Spr3(V(0,1,0),120,.55);on=new Spr(0,120,.6);f=V(0,1,0);n=V(0,0,1)
+export class Ghost{lp:T.Vector3[];lq:T.Quaternion[];ls:T.Vector3[];bones:T.Bone[]=[];sk:T.Skeleton;m:T.SkinnedMesh;p=new Spr3(V(0,1,0),120,.55);on=new Spr(0,120,.6);w=V();nw=V(0,0,1)
   constructor(public a:Actor,public s:'L'|'R',public target:(t:number)=>{p:T.Vector3,f:T.Vector3,n:T.Vector3},id:number){
     this.lp=a.lp.map(()=>V());this.lq=a.lq.map(()=>new T.Quaternion());this.ls=a.ls.map(()=>V(1,1,1));a.lp.forEach(()=>{const b=new T.Bone();b.matrixAutoUpdate=false;this.bones.push(b)});this.sk=new T.Skeleton(this.bones,a.rest.map(r=>new T.Matrix4().makeTranslation(-r.x,-r.y,-r.z)))
     const src=a.meshes['arm'+s];this.m=new T.SkinnedMesh(src.geometry,mat({vc:true,env:1,id}));this.m.bind(this.sk,new T.Matrix4());this.m.frustumCulled=false;this.m.matrixAutoUpdate=false;this.m.visible=false;a.obj.add(this.m)}
   update(a:Actor,dt:number){this.on.step(dt);const k=clamp(this.on.x,0,1.4);this.m.visible=k>.03;if(!this.m.visible)return
     const g=this.s==='L'?1:-1,t=this.target(a.t);this.p.to.copy(t.p);this.p.step(dt);const S=V(g*.2,1.0,-.03),p=V().lerpVectors(S,this.p.x,k)
     for(let i=0;i<a.lp.length;i++){this.lp[i].copy(a.lp[i]);this.lq[i].copy(a.lq[i]);this.ls[i].copy(a.ls[i])}
-    a.arm(this.s,g,a.h.arm,p,t.f,t.n,.1,.1,.0,this.lp,this.lq,this.ls)
+    this.w.copy(p).applyMatrix4(a.M);this.nw.copy(t.n).addScaledVector(t.f,-t.n.dot(t.f)).transformDirection(a.M)
+    a.arm(this.s,g,a.h.arm,p,t.f,t.n,.42,.42,.35,this.lp,this.lq,this.ls)
     for(let i=0;i<this.bones.length;i++){m1.compose(this.lp[i],this.lq[i],this.ls[i]);this.bones[i].matrixWorld.multiplyMatrices(a.M,m1)}}
 }
