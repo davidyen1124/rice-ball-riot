@@ -8,7 +8,7 @@ Vite + TypeScript + three.js, no framework. Dev 5320, preview 5321.
 | `src/stage.ts` | set, cast, camera, inset panels, grips |
 | `src/rig.ts`, `src/poses.ts` | skinned people, IK arms, `grab` (the object leads) and `carry` (the hand leads) |
 | `src/kitchen.ts`, `src/props.ts`, `src/balls.ts`, `src/fx.ts` | things, 湯圓 physics, flour, steam, water, 3D sound words |
-| `src/story.ts` | the eight chapters | 
+| `src/story.ts` | the eight chapters |
 | `src/show.ts` | waits, speech, touch, pokes, kept panels |
 | `src/ui.ts` | balloons, button, cards, contents |
 | `src/comic.ts` | the last page |
