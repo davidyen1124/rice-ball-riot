@@ -1,6 +1,8 @@
 {
   "name": "rice-ball-riot",
   "description": "湯圓大暴走: an interactive 3D Taiwanese comic about making 湯圓, badly",
+  "homepage": "https://riceballriot.pages.dev",
+  "repository": "github:davidyen1124/rice-ball-riot",
   "private": true,
   "type": "module",
   "scripts": {
