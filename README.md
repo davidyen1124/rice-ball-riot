@@ -69,4 +69,4 @@ More: [how it's built](docs/DEVELOPMENT.md) · [the story and its rules](docs/DE
 Voices by ElevenLabs, music by ACE-Step, faces and flowers drawn with OpenAI's image generation, kitchen noises from
 kind strangers on Freesound (CC0).
 
-*Ten 湯圓 were hit by a slipper in the making of this comic. The other 118 were Grandma.*
+*Ten 湯圓 were hit with a slipper in the making of this comic. Grandma got the other 118.*
